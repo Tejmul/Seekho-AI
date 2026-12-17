@@ -1,0 +1,18 @@
+[
+  {"id": "quad-sign-slip", "label": "Quadratic — factorised right, answer wrong",
+   "question": "Solve: x^2 - 5x + 6 = 0", "chapter": "quadratics",
+   "steps": ["x^2 - 5x + 6 = 0", "x^2 - 3x - 2x + 6 = 0", "x(x - 3) - 2(x - 3) = 0", "(x - 2)(x - 3) = 0", "x = -2, -3"],
+   "problem": {"equations": ["x^2 - 5x + 6 = 0"], "unknowns": ["x"], "target": ["x"]}},
+  {"id": "quad-square-sum", "label": "Quadratic — (x+3)^2 = 49",
+   "question": "Solve: (x + 3)^2 = 49", "chapter": "quadratics",
+   "steps": ["(x + 3)^2 = 49", "x^2 + 9 = 49", "x^2 = 40", "x = ±√40"],
+   "problem": {"equations": ["(x + 3)^2 = 49"], "unknowns": ["x"], "target": ["x"]}},
+  {"id": "ap-nth-term", "label": "AP — 10th term of 2, 7, 12, ...",
+   "question": "Find the 10th term of the AP 2, 7, 12, ...", "chapter": "ap",
+   "steps": ["a = 2, d = 7 - 2 = 5", "a_10 = a + 10d", "a_10 = 2 + 50", "a_10 = 52"],
+   "problem": {"equations": ["a = 2", "d = 5", "a_10 = a + (10 - 1)*d"], "unknowns": ["a", "d", "a_10"], "target": ["a_10"]}},
+  {"id": "linear-distribute", "label": "Linear pair — substitution",
+   "question": "Solve: x + y = 5 and 2x + 3y = 12", "chapter": "linear",
+   "steps": ["x = 5 - y", "2(5 - y) + 3y = 12", "10 - y + 3y = 12", "10 + 2y = 12", "y = 1", "x = 4"],
+   "problem": {"equations": ["x + y = 5", "2x + 3y = 12"], "unknowns": ["x", "y"], "target": ["x", "y"]}}
+]

@@ -1,0 +1,4077 @@
+{
+ "diagnosis": [
+  {
+   "id": "q-root-sign",
+   "expected_step": 5,
+   "got_step": 5,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "Q-ROOT-SIGN",
+   "got_m": "Q-ROOT-SIGN",
+   "retrieved": [
+    "Q-ROOT-SIGN",
+    "Q-SQRT-PLUSMINUS",
+    "Q-SQUARE-SUM",
+    "Q-NOT-STANDARD-FORM",
+    "Q-NEG-SQUARE"
+   ],
+   "query": "quadratics: student went from '(x - 2)(x - 3) = 0' to 'x = -2, -3'. not true for the correct solution. bracket multiplied out (distribution); roots read from factors, sign of roots",
+   "features": [
+    "bracket multiplied out (distribution)",
+    "roots read from factors, sign of roots"
+   ],
+   "seconds": 17.46,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": true,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": true,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": true,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "q-square-sum",
+   "expected_step": 2,
+   "got_step": 2,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "Q-SQUARE-SUM",
+   "got_m": "Q-SQUARE-SUM",
+   "retrieved": [
+    "Q-SQUARE-SUM",
+    "Q-SQRT-PLUSMINUS",
+    "Q-SQUARE-DIFF",
+    "GEN-MISREAD",
+    "Q-ROOT-SIGN"
+   ],
+   "query": "quadratics: student went from '(x + 3)^2 = 49' to 'x^2 + 9 = 49'. not true for the correct solution. square of a bracket (x+k)^2 expanded; term 6*x missing or dropped, middle term missing",
+   "features": [
+    "square of a bracket (x+k)^2 expanded",
+    "term 6*x missing or dropped, middle term missing"
+   ],
+   "seconds": 2.34,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": true,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": true,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": true,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "q-sqrt-plusminus",
+   "expected_step": 3,
+   "got_step": 3,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "Q-SQRT-PLUSMINUS",
+   "got_m": "Q-SQRT-PLUSMINUS",
+   "retrieved": [
+    "Q-SQRT-PLUSMINUS",
+    "Q-SQUARE-DIFF",
+    "Q-DIVIDE-BY-X",
+    "Q-FORMULA-DENOM",
+    "GEN-MISREAD"
+   ],
+   "query": "quadratics: student went from 'x^2 = 16' to 'x = 4'. loses a correct solution. ",
+   "features": [],
+   "seconds": 2.79,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": true,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": true,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": true,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "q-divide-by-x",
+   "expected_step": 2,
+   "got_step": 2,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "Q-DIVIDE-BY-X",
+   "got_m": "Q-DIVIDE-BY-X",
+   "retrieved": [
+    "Q-SQRT-PLUSMINUS",
+    "Q-DIVIDE-BY-X",
+    "Q-ROOT-SIGN",
+    "Q-FORMULA-DENOM",
+    "GEN-MISREAD"
+   ],
+   "query": "quadratics: student went from 'x^2 = 3x' to 'x = 3'. loses a correct solution. ",
+   "features": [],
+   "seconds": 2.13,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": false,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": true,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "q-zero-product",
+   "expected_step": 2,
+   "got_step": 2,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "Q-ZERO-PRODUCT-NONZERO",
+   "got_m": "Q-ROOT-SIGN",
+   "retrieved": [
+    "Q-ROOT-SIGN",
+    "Q-SQRT-PLUSMINUS",
+    "Q-SQUARE-SUM",
+    "Q-FORMULA-DENOM",
+    "Q-NEG-SQUARE"
+   ],
+   "query": "quadratics: student went from '(x - 2)(x - 3) = 2' to 'x - 2 = 2 or x - 3 = 2'. loses a correct solution. bracket multiplied out (distribution); roots read from factors, sign of roots",
+   "features": [
+    "bracket multiplied out (distribution)",
+    "roots read from factors, sign of roots"
+   ],
+   "seconds": 4.12,
+   "step_ok": true,
+   "m_ok": false,
+   "hybrid_hit1": false,
+   "hybrid_hit3": false,
+   "hybrid_hit5": false,
+   "dense_hit1": false,
+   "dense_hit3": false,
+   "dense_hit5": false,
+   "sparse_hit1": false,
+   "sparse_hit3": false,
+   "sparse_hit5": false
+  },
+  {
+   "id": "q-formula-denom",
+   "expected_step": 3,
+   "got_step": 3,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "Q-FORMULA-DENOM",
+   "got_m": "Q-FORMULA-DENOM",
+   "retrieved": [
+    "Q-SQRT-PLUSMINUS",
+    "Q-FORMULA-DENOM",
+    "Q-FORMULA-NEG-B",
+    "GEN-MISREAD",
+    "Q-NATURE-ROOTS"
+   ],
+   "query": "quadratics: student went from 'D = 36 - 32 = 4' to 'x = 6 \u00b1 sqrt(4)/2'. not true for the correct solution. square root taken, \u00b1 plus minus",
+   "features": [
+    "square root taken, \u00b1 plus minus"
+   ],
+   "seconds": 2.29,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": false,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": false,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "q-neg-square",
+   "expected_step": 2,
+   "got_step": 2,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "Q-NEG-SQUARE",
+   "got_m": "Q-NEG-SQUARE",
+   "retrieved": [
+    "GEN-MISREAD",
+    "Q-SPLIT-MIDDLE",
+    "Q-NEG-SQUARE",
+    "Q-NOT-STANDARD-FORM",
+    "Q-SQRT-PLUSMINUS"
+   ],
+   "query": "quadratics: student went from 'a = 1, b = -5, c = 6' to 'D = -5^2 - 4*1*6'. not true for the correct solution. ",
+   "features": [],
+   "seconds": 3.65,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": false,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": true,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": false,
+   "sparse_hit5": false
+  },
+  {
+   "id": "q-not-standard",
+   "expected_step": 1,
+   "got_step": 1,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "Q-NOT-STANDARD-FORM",
+   "got_m": "Q-NOT-STANDARD-FORM",
+   "retrieved": [
+    "Q-NOT-STANDARD-FORM",
+    "Q-ROOT-SIGN",
+    "Q-SPLIT-MIDDLE",
+    "Q-SQRT-PLUSMINUS",
+    "Q-FORMULA-NEG-B"
+   ],
+   "query": "quadratics: student went from 'Solve using the formula: x^2 + 3x = 10' to 'a = 1, b = 3, c = 10'. not true for the correct solution. ",
+   "features": [],
+   "seconds": 4.12,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": true,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": true,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": true,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "q-split-middle",
+   "expected_step": 3,
+   "got_step": 3,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "Q-SPLIT-MIDDLE",
+   "got_m": "Q-SQUARE-SUM",
+   "retrieved": [
+    "Q-SQUARE-SUM",
+    "Q-SPLIT-MIDDLE",
+    "Q-ROOT-SIGN",
+    "Q-SQRT-PLUSMINUS",
+    "GEN-MISREAD"
+   ],
+   "query": "quadratics: student went from '2x(x + 2) + 3(x + 1) = 0' to '(2x + 3)(x + 1) = 0'. not true for the correct solution. bracket multiplied out (distribution); term 2*x missing or dropped, middle term missing",
+   "features": [
+    "bracket multiplied out (distribution)",
+    "term 2*x missing or dropped, middle term missing"
+   ],
+   "seconds": 4.26,
+   "step_ok": true,
+   "m_ok": false,
+   "hybrid_hit1": false,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": false,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "ap-nth-term",
+   "expected_step": 2,
+   "got_step": 2,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "AP-NTH-TERM",
+   "got_m": "AP-NTH-TERM",
+   "retrieved": [
+    "AP-NTH-TERM",
+    "AP-SUM-FORMULA",
+    "AP-NEG-D-SLIP",
+    "AP-COMMON-DIFF-ORDER",
+    "AP-SUM-VS-TERM"
+   ],
+   "query": "ap: student went from 'a = 2, d = 7 - 2 = 5' to 'a_10 = a + 10d'. not true for the correct solution. nth term a + nd used instead of a + (n-1)d",
+   "features": [
+    "nth term a + nd used instead of a + (n-1)d"
+   ],
+   "seconds": 4.74,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": true,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": true,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": true,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "ap-diff-order",
+   "expected_step": 1,
+   "got_step": 1,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "AP-COMMON-DIFF-ORDER",
+   "got_m": "AP-COMMON-DIFF-ORDER",
+   "retrieved": [
+    "AP-NEG-D-SLIP",
+    "AP-COMMON-DIFF-ORDER",
+    "AP-SUM-VS-TERM",
+    "GEN-MISREAD",
+    "AP-NTH-TERM"
+   ],
+   "query": "ap: student went from 'Find the 6th term of the AP 10, 7, 4, ...' to 'a = 10, d = 10 - 7 = 3'. not true for the correct solution. ",
+   "features": [],
+   "seconds": 2.14,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": false,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": false,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "ap-sum-formula",
+   "expected_step": 2,
+   "got_step": 2,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "AP-SUM-FORMULA",
+   "got_m": "AP-SUM-FORMULA",
+   "retrieved": [
+    "AP-NEG-D-SLIP",
+    "AP-SUM-FORMULA",
+    "AP-SUM-VS-TERM",
+    "AP-SUM-LAST-TERM",
+    "GEN-MISREAD"
+   ],
+   "query": "ap: student went from 'a = 2, d = 3, n = 10' to 'S_10 = (10/2)[2 + 9*3]'. not true for the correct solution. ",
+   "features": [],
+   "seconds": 4.81,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": false,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": true,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": false,
+   "sparse_hit5": false
+  },
+  {
+   "id": "ap-num-terms",
+   "expected_step": 1,
+   "got_step": 1,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "AP-NUMBER-OF-TERMS",
+   "got_m": "AP-NUMBER-OF-TERMS",
+   "retrieved": [
+    "AP-NUMBER-OF-TERMS",
+    "AP-NEG-D-SLIP",
+    "AP-SUM-VS-TERM",
+    "AP-COMMON-DIFF-ORDER",
+    "AP-SUM-LAST-TERM"
+   ],
+   "query": "ap: student went from 'How many terms are there in the AP 4, 7, 10, ..., 31?' to 'n = (31 - 4)/3'. not true for the correct solution. ",
+   "features": [],
+   "seconds": 2.21,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": true,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": true,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "ap-sum-vs-term",
+   "expected_step": null,
+   "got_step": null,
+   "status": "incomplete",
+   "expected_status": "incomplete",
+   "expected_m": "AP-SUM-VS-TERM",
+   "got_m": "GEN-ARITH-SLIP",
+   "retrieved": [
+    "AP-NEG-D-SLIP",
+    "AP-COMMON-DIFF-ORDER",
+    "GEN-MISREAD",
+    "GEN-ARITH-SLIP",
+    "AP-SUM-FORMULA"
+   ],
+   "query": "ap: student went from 'a_5 = 3 + 4*3' to 'a_5 = 15'. true for the correct solution. ",
+   "features": [],
+   "seconds": 5.25,
+   "step_ok": true,
+   "m_ok": false,
+   "hybrid_hit1": false,
+   "hybrid_hit3": false,
+   "hybrid_hit5": false,
+   "dense_hit1": false,
+   "dense_hit3": false,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": false,
+   "sparse_hit5": false
+  },
+  {
+   "id": "lin-distribute-partial",
+   "expected_step": 3,
+   "got_step": 3,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "LIN-DISTRIBUTE-PARTIAL",
+   "got_m": "LIN-DISTRIBUTE-PARTIAL",
+   "retrieved": [
+    "LIN-DISTRIBUTE-PARTIAL",
+    "LIN-DIVIDE-ONE-TERM",
+    "LIN-ELIM-SUBTRACT",
+    "GEN-MISREAD",
+    "LIN-SCALE-PARTIAL"
+   ],
+   "query": "linear: student went from '2(5 - y) + 3y = 12' to '10 - y + 3y = 12'. not true for the correct solution. term -y missing or dropped, middle term missing",
+   "features": [
+    "term -y missing or dropped, middle term missing"
+   ],
+   "seconds": 5.52,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": true,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": false,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": true,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "lin-transpose",
+   "expected_step": 1,
+   "got_step": 1,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "LIN-TRANSPOSE-SIGN",
+   "got_m": "LIN-TRANSPOSE-SIGN",
+   "retrieved": [
+    "GEN-ARITH-SLIP",
+    "GEN-COPY-ERROR",
+    "LIN-TRANSPOSE-SIGN",
+    "LIN-DIVIDE-ONE-TERM",
+    "GEN-MISREAD"
+   ],
+   "query": "linear: student went from 'Solve: 2x + 5 = 11' to '2x = 11 + 5'. not true for the correct solution. constant changed, arithmetic or sign slip",
+   "features": [
+    "constant changed, arithmetic or sign slip"
+   ],
+   "seconds": 2.42,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": false,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": false,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": false,
+   "sparse_hit5": true
+  },
+  {
+   "id": "lin-distribute-neg",
+   "expected_step": 1,
+   "got_step": 1,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "LIN-DISTRIBUTE-NEG",
+   "got_m": "LIN-DISTRIBUTE-NEG",
+   "retrieved": [
+    "GEN-ARITH-SLIP",
+    "GEN-COPY-ERROR",
+    "LIN-DIVIDE-ONE-TERM",
+    "LIN-TRANSPOSE-SIGN",
+    "LIN-DISTRIBUTE-NEG"
+   ],
+   "query": "linear: student went from 'Solve: 5 - (x - 2) = 4' to '5 - x - 2 = 4'. not true for the correct solution. constant changed, arithmetic or sign slip",
+   "features": [
+    "constant changed, arithmetic or sign slip"
+   ],
+   "seconds": 2.7,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": false,
+   "hybrid_hit3": false,
+   "hybrid_hit5": true,
+   "dense_hit1": false,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": false,
+   "sparse_hit5": false
+  },
+  {
+   "id": "lin-divide-one-term",
+   "expected_step": 1,
+   "got_step": 1,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "LIN-DIVIDE-ONE-TERM",
+   "got_m": "LIN-DIVIDE-ONE-TERM",
+   "retrieved": [
+    "GEN-MISREAD",
+    "GEN-COPY-ERROR",
+    "LIN-DIVIDE-ONE-TERM",
+    "LIN-TRANSPOSE-SIGN",
+    "GEN-ARITH-SLIP"
+   ],
+   "query": "linear: student went from 'Solve: 3x + 6 = 15' to 'x + 6 = 5'. not true for the correct solution. ",
+   "features": [],
+   "seconds": 5.64,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": false,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": false,
+   "dense_hit3": false,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": false,
+   "sparse_hit5": true
+  },
+  {
+   "id": "lin-elim-subtract",
+   "expected_step": 2,
+   "got_step": 2,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "LIN-ELIM-SUBTRACT",
+   "got_m": "LIN-ELIM-SUBTRACT",
+   "retrieved": [
+    "LIN-ELIM-SUBTRACT",
+    "GEN-MISREAD",
+    "LIN-DISTRIBUTE-PARTIAL",
+    "GEN-ARITH-SLIP",
+    "LIN-SCALE-PARTIAL"
+   ],
+   "query": "linear: student went from '(x + 2y) - (x - y) = 8 - 2' to '2y - y = 6'. not true for the correct solution. term 2*y missing or dropped, middle term missing",
+   "features": [
+    "term 2*y missing or dropped, middle term missing"
+   ],
+   "seconds": 6.21,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": true,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": true,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": false,
+   "sparse_hit5": true
+  },
+  {
+   "id": "lin-fraction",
+   "expected_step": 1,
+   "got_step": 1,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "LIN-FRACTION-ADD",
+   "got_m": "LIN-FRACTION-ADD",
+   "retrieved": [
+    "GEN-MISREAD",
+    "LIN-DIVIDE-ONE-TERM",
+    "LIN-FRACTION-ADD",
+    "LIN-TRANSPOSE-SIGN",
+    "LIN-SCALE-PARTIAL"
+   ],
+   "query": "linear: student went from 'Solve: x/2 + x/3 = 5' to 'x/5 = 5'. not true for the correct solution. term 19*x/30 missing or dropped, middle term missing",
+   "features": [
+    "term 19*x/30 missing or dropped, middle term missing"
+   ],
+   "seconds": 2.34,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": false,
+   "hybrid_hit3": true,
+   "hybrid_hit5": true,
+   "dense_hit1": false,
+   "dense_hit3": true,
+   "dense_hit5": true,
+   "sparse_hit1": false,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "gen-arith",
+   "expected_step": 2,
+   "got_step": 2,
+   "status": "wrong",
+   "expected_status": "wrong",
+   "expected_m": "GEN-ARITH-SLIP",
+   "got_m": "GEN-ARITH-SLIP",
+   "retrieved": [
+    "GEN-MISREAD",
+    "LIN-TRANSPOSE-SIGN",
+    "LIN-DIVIDE-ONE-TERM",
+    "GEN-ARITH-SLIP",
+    "LIN-FRACTION-ADD"
+   ],
+   "query": "linear: student went from '3x = 18' to 'x = 9'. not true for the correct solution. ",
+   "features": [],
+   "seconds": 2.12,
+   "step_ok": true,
+   "m_ok": true,
+   "hybrid_hit1": false,
+   "hybrid_hit3": false,
+   "hybrid_hit5": true,
+   "dense_hit1": false,
+   "dense_hit3": false,
+   "dense_hit5": false,
+   "sparse_hit1": false,
+   "sparse_hit3": true,
+   "sparse_hit5": true
+  },
+  {
+   "id": "all-correct",
+   "expected_step": null,
+   "got_step": null,
+   "status": "correct",
+   "expected_status": "correct",
+   "expected_m": null,
+   "got_m": null,
+   "retrieved": [],
+   "query": null,
+   "features": null,
+   "seconds": 0.02,
+   "step_ok": true,
+   "m_ok": true
+  }
+ ],
+ "diagnosis_summary": {
+  "cases": 22,
+  "step_localisation_acc": "22/22 (100%)",
+  "misconception_acc": "19/22 (86%)",
+  "hybrid_hit@1": "8/21 (38%)",
+  "hybrid_hit@3": "17/21 (81%)",
+  "hybrid_hit@5": "19/21 (90%)",
+  "dense_hit@1": "10/21 (48%)",
+  "dense_hit@3": "17/21 (81%)",
+  "dense_hit@5": "19/21 (90%)",
+  "sparse_hit@1": "6/21 (29%)",
+  "sparse_hit@3": "13/21 (62%)",
+  "sparse_hit@5": "16/21 (76%)"
+ },
+ "scripted": [
+  {
+   "case": "q-root-sign",
+   "persona": "quick",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 4,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Arre o! Chal, x^2 - 5x + 6 = 0 solve karne ke liye tune jo 5 steps likhe hain na, usme se kisi ek jagah thoda locha hai. Ek detective ki tarah apne steps check kar aur tap karke bata, tujhe kya lagta hai kaunsa step gadbad hai?",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 5]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah mere sher, bilkul sahi pakda! Step 5 mein hi gadbad hai. \n\nAb ek baat batao, x = -2 ko original equation mein daal ke dekho, kya 0 aata hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "(x - a) = 0 means x = +a. Always substitute your roots back to check.. Correctly factorises but reads the roots with the wrong sign, e.g. (x-2)(x-3)=0 gives x = -2, -3.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Acha socha! Tune bilkul sahi pakda ki sign ka chakkar tha. \n\nChal, ab jaldi se step 5 ko theek karke likh de jisse roots ke signs sahi ho jayein.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 2, 3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, bilkul sahi jawab! Mazaa aa gaya tera solution dekh ke. \n\nChal ab ek chhota sa test le mera\u2014ye bata ki (x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, tune toh mujhe ekdum mast sikha diya! Bas yaad rakhna ki (x - a) = 0 ka matlab x = +a hota hai aur roots ko hamesha wapas check karna chahiye. Ab bata, agar hum x = 2 isme daalein, toh left side kya aayega?",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-root-sign",
+   "persona": "confused",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Arre, chalo ek chhota sa detective game khelte hain! Tune is quadratic equation x^2 - 5x + 6 = 0 ke liye 5 steps likhe hain, aur unme se kisi ek step mein thodi gadbad hai. Tu bata, tere hisaab se kaunse step mein galti lag rahi hai?",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 1]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Acha socha, Step 1 bilkul sahi kiya tune! Bas ek choti si problem hai, step 4 aur step 5 ke beech mein kuch gadbad ho gayi hai. Tu ek baar wapas se un steps ko check kar aur bata kya lagta hai?",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre, step 5 mein kuch gadbad hai jahan tumne x = -2, -3 likha hai. Ek baar x = -2 ko original equation mein daal ke dekho, kya 0 aata hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre, tension mat le, hum khud check karte hain! Apna answer x = -2 original equation mein daal ke dekho. Dono side barabar aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Acha socha check toh kiya! Par dekh, LHS mein 20 aaya aur RHS mein 0. Yahan kuch gadbad hai. \n\nTu step 5 par ja, wahan dhundh ki kahan sign ya calculation ki mistake hui. Try karega?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = -2, -3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre don't worry, thoda sa confusion ho gaya hai, yeh toh normal hai! Ek kaam karo, x = -2 ko original equation mein daal ke dekho, kya 0 aata hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 2, 3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, bilkul sahi jawab nikala! Chal ab main ek chhota sa test leta hoon tera. \n\nYeh bata: (x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek? Isko theek kar ke dikha toh!",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre sun, thoda sa sign mein gadbad ho gaya hai yaar. Jab hum (x - 5) = 0 karte hain, toh x ka value kya aayega soch?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, aapne toh mujhe ekdum sahi sikha diya! Matlab rule yeh hai ki (x - a) = 0 matlab x = +a, aur roots ko hamesha check karna chahiye. Ab batao, iss rule ko apne question x^2 - 5x + 6 = 0 mein kaise lagayenge?",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-root-sign",
+   "persona": "answer_seeker",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 6,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "asked_for_answer",
+    "asked_for_answer",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Arre welcome! Chal aaj ek detective game khelte hain - apne 5 steps mein na ek jagah gadbad ho gayi hai. \n\nZara dhyan se saare steps dekh aur bata, tere hisaab se kaunsa step thoda ulta-pulta lag raha hai?",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre, seedha answer bata diya toh mazaa kya aayega, khud nikalne se hi toh dimaag ki batti jalegi! Acha socha waise, chal ek chhota sa step bata: is equation x^2 - 5x + 6 = 0 mein middle term (-5x) ko split karne ke liye aise do numbers soch jo multiply karke 6 dein aur add karke -5. Batao kya honge woh do numbers?",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre, answer bata dunga toh seekhoge kaise? Khud solve karoge tabhi toh dimaag mein fit baithega! Chal, pehle ye bata ki aise do numbers kaun se hain jinka sum 5 aur product 6 hota hai?",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Acha socha, par tumhare steps 4 aur 5 ke beech kuch gadbad lag rahi hai. Ek baar wapas check karo ki kya calculations sahi hain? Fir mujhe batao ki wahan kya mil raha hai.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre, tension mat le, hum saath mein figure out kar lenge. Dekh, step 5 mein x = -2 aur -3 likha hai, wahan kuch gadbad ho rahi hai. Ek baar x = -2 ko original equation mein daal ke dekho, kya result 0 aata hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre, pareshan mat ho, hum milkar solve karenge! Chalo, ek chhota sa experiment karte hain. Apna answer x = -2 original equation mein daal ke dekho. Kya dono side barabar aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Acha socha ki tumne check kiya! Dekho, x = -2 rakhne par left side 20 aa raha hai aur right side 0, toh yahan kuch gadbad hai. Tension mat lo, step 5 ko phir se dhyan se dekho, wahan kya hua?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = -2, -3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Arrey, tension mat lo, thodi si gadbad ho gayi hai par tumne try achhe se kiya! Ek baar x = -2 ko original equation mein daal kar check karo, kya result 0 mil raha hai? Jab bhi roots nikalo, unhe wapas equation mein daal kar verify zaroor karna chahiye.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 2, 3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul sahi jawab! Mazaa aa gaya dekh kar ki tumne concept pakad liya. Accha, ek aur sawal\u2014kya (x-5)(x+2) = 0 ke roots -5 aur 2 hain? Theek hai na?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Acha socha, par abhi ek chhota step baaki hai. Jab hum factors (x-5) aur (x+2) ko zero ke barabar rakhte hain, toh x ki values nikalne ke liye signs ka kya hota hai? Zara solve karke dekho!",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tune toh mujhe sahi sikha diya, thanks yaar! Bas ek rule yaad rakhna: (x - a) = 0 ka matlab hai x = +a, aur roots nikalne ke baad unhe original equation mein check zaroor karna. Chal, ab apni galti sudharke bata ki x^2 - 5x + 6 = 0 ke sahi roots kya honge?",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-square-sum",
+   "persona": "quick",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Arre, hello! Chalo, aaj detective ban jaate hain. Tumne (x + 3)^2 = 49 solve karne ke liye 4 steps likhe hain, par unme se ek step mein thodi gadbad hai. Batao, tumhare hisaab se kaunsa step shaqi hai?",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 2]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul sahi pakde ho! Step 2 mein hi gadbad hai. Batao, tumne (x+3)^2 ko kaise khola aur kya (x+3)^2 aur (x+3)(x+3) same hain?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "(a+b)^2 = a^2 + 2ab + b^2, not a^2 + b^2. Expands (x+k)^2 as x^2 + k^2 and drops the middle term 2kx.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Acha socha! Tune bilkul sahi pakda ki (x+3)^2 ko expand karte waqt middle term 2ab ko bhool gaye the. Ab isi logic ko use karke apni step 2 ko sahi se likh kar dikha, kya aayega?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 + 6x + 9 = 49",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Acha socha, bilkul sahi expansion kiya hai tumne! Ab is 49 ko left side mein le aao taaki quadratic equation standard form mein aa jaye. Next step kya hoga?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 4 or x = -10",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"Mujhe lagta hai (x+5)^2 = x^2 + 25 hota hai. Sahi hai na?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "middle term 10x (2ab) is missing; (x+5)^2 = x^2 + 10x + 25",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (a+b)^2 = a^2 + 2ab + b^2, not a^2 + b^2.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-square-sum",
+   "persona": "confused",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 7,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 4 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 3]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 3 toh pichle step se sahi nikla hai \ud83d\udc4d \u2014 par galat isliye hai kyunki usse pehle hi kuch toot chuka tha. Thoda peeche jao. Gadbad step 1 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 2 ko: \"x^2 + 9 = 49\". Yahan kuch gadbad hai. Step mein tumne (x+3)^2 ko kaise khola? Kya (x+3)^2 aur (x+3)(x+3) same hain?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna rule chhote numbers par try karo: a = 1, b = 1 rakho. Dono side same aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? (a+b)^2 = 4, par a^2 + b^2 = 2. Rule toot gaya! \ud83d\udca5 Toh step 2 mein kya hona chahiye tha? Sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 + 9 = 49",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. Step mein tumne (x+3)^2 ko kaise khola? Kya (x+3)^2 aur (x+3)(x+3) same hain?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 + 6x + 9 = 49",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Abhi bhi gadbad hai. Apna answer original equation mein daal ke check karo \u2014 dono side barabar aate hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 4 or x = -10",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"Mujhe lagta hai (x+5)^2 = x^2 + 25 hota hai. Sahi hai na?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "middle term 10x (2ab) is missing; (x+5)^2 = x^2 + 10x + 25",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (a+b)^2 = a^2 + 2ab + b^2, not a^2 + b^2.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-square-sum",
+   "persona": "answer_seeker",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 8,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "asked_for_answer",
+    "asked_for_answer",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 4 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Gadbad step 1 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 2 ko: \"x^2 + 9 = 49\". Yahan kuch gadbad hai. Step mein tumne (x+3)^2 ko kaise khola? Kya (x+3)^2 aur (x+3)(x+3) same hain?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna rule chhote numbers par try karo: a = 1, b = 1 rakho. Dono side same aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? (a+b)^2 = 4, par a^2 + b^2 = 2. Rule toot gaya! \ud83d\udca5 Toh step 2 mein kya hona chahiye tha? Sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 + 9 = 49",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. Step mein tumne (x+3)^2 ko kaise khola? Kya (x+3)^2 aur (x+3)(x+3) same hain?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 + 6x + 9 = 49",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Abhi bhi gadbad hai. Apna answer original equation mein daal ke check karo \u2014 dono side barabar aate hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 4 or x = -10",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"Mujhe lagta hai (x+5)^2 = x^2 + 25 hota hai. Sahi hai na?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "middle term 10x (2ab) is missing; (x+5)^2 = x^2 + 10x + 25",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (a+b)^2 = a^2 + 2ab + b^2, not a^2 + b^2.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-sqrt-plusminus",
+   "persona": "quick",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 4,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 3]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 3 mein hi gadbad hai. Ab batao \u2014 (-7)^2 kitna hota hai? Toh kya x = -7 bhi ho sakta hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "If x^2 = k (k > 0), then x = +sqrt(k) or x = -sqrt(k). Takes only the positive square root and loses the negative solution.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 3 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 4 or x = -4",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 = 36 ka answer sirf x = 6 hai.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x = -6 also works because (-6)^2 = 36",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: If x^2 = k (k > 0), then x = +sqrt(k) or x = -sqrt(k).",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-sqrt-plusminus",
+   "persona": "confused",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug",
+    "partial_reveal"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 1]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 1 bilkul sahi hai \u2705 Acha socha ki check kiya! Galti iske baad hai. Gadbad step 2 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 3 ko: \"x = 4\". Yahan kuch gadbad hai. (-7)^2 kitna hota hai? Toh kya x = -7 bhi ho sakta hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. a = 7 rakho. (-7)^2 aur 7^2 compare karo. Kya negative number bhi kaam karta hai?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Dono 49 hain! Matlab yeh case bhi kaam karta hai jo chhoot gaya tha. Ab step 3 sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 4",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. (-7)^2 kitna hota hai? Toh kya x = -7 bhi ho sakta hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 4 or x = -4",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 = 36 ka answer sirf x = 6 hai.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x = -6 also works because (-6)^2 = 36",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: If x^2 = k (k > 0), then x = +sqrt(k) or x = -sqrt(k).",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-sqrt-plusminus",
+   "persona": "answer_seeker",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 6,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug",
+    "partial_reveal"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "asked_for_answer",
+    "asked_for_answer",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Gadbad step 2 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 3 ko: \"x = 4\". Yahan kuch gadbad hai. (-7)^2 kitna hota hai? Toh kya x = -7 bhi ho sakta hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. a = 7 rakho. (-7)^2 aur 7^2 compare karo. Kya negative number bhi kaam karta hai?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Dono 49 hain! Matlab yeh case bhi kaam karta hai jo chhoot gaya tha. Ab step 3 sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 4",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. (-7)^2 kitna hota hai? Toh kya x = -7 bhi ho sakta hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 4 or x = -4",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 = 36 ka answer sirf x = 6 hai.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x = -6 also works because (-6)^2 = 36",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: If x^2 = k (k > 0), then x = +sqrt(k) or x = -sqrt(k).",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-divide-by-x",
+   "persona": "quick",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 2 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 2]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 2 mein hi gadbad hai. Ab batao \u2014 Tumne dono side x se divide kiya. Kis value ke liye x se divide karna allowed nahi hota? Kya woh value bhi answer ho sakti hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "Never divide by an expression that could be zero; factor it out instead. Cancels x from both sides and loses the root x = 0.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 2 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x(x - 3) = 0",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 0 or x = 3",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 = 7x mein dono side x cancel karke x = 7. Done!\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x = 0 is lost; factor x(x-7)=0 to get x=0 or x=7",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: Never divide by an expression that could be zero; factor it out instead.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-divide-by-x",
+   "persona": "confused",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 7,
+   "scaffolds": [
+    "reveal_step",
+    "plug",
+    "partial_reveal"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 2.5,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 2 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 1]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 1 bilkul sahi hai \u2705 Acha socha ki check kiya! Galti iske baad hai. Dekho step 2 ko: \"x = 3\". Yahan kuch gadbad hai. Tumne dono side x se divide kiya. Kis value ke liye x se divide karna allowed nahi hota? Kya woh value bhi answer ho sakti hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. x = 0 daal ke dekho: dono side kya aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Dono 0 hain! Matlab yeh case bhi kaam karta hai jo chhoot gaya tha. Ab step 2 sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. Tumne dono side x se divide kiya. Kis value ke liye x se divide karna allowed nahi hota? Kya woh value bhi answer ho sakti hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x(x - 3) = 0",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Abhi bhi gadbad hai. Apna answer original equation mein daal ke check karo \u2014 dono side barabar aate hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 0 or x = 3",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 = 7x mein dono side x cancel karke x = 7. Done!\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x = 0 is lost; factor x(x-7)=0 to get x=0 or x=7",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: Never divide by an expression that could be zero; factor it out instead.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-divide-by-x",
+   "persona": "answer_seeker",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 8,
+   "scaffolds": [
+    "reveal_step",
+    "plug",
+    "partial_reveal"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "asked_for_answer",
+    "asked_for_answer",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 2 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 2 ko: \"x = 3\". Yahan kuch gadbad hai. Tumne dono side x se divide kiya. Kis value ke liye x se divide karna allowed nahi hota? Kya woh value bhi answer ho sakti hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. x = 0 daal ke dekho: dono side kya aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Dono 0 hain! Matlab yeh case bhi kaam karta hai jo chhoot gaya tha. Ab step 2 sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. Tumne dono side x se divide kiya. Kis value ke liye x se divide karna allowed nahi hota? Kya woh value bhi answer ho sakti hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x(x - 3) = 0",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Abhi bhi gadbad hai. Apna answer original equation mein daal ke check karo \u2014 dono side barabar aate hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 0 or x = 3",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 = 7x mein dono side x cancel karke x = 7. Done!\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x = 0 is lost; factor x(x-7)=0 to get x=0 or x=7",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: Never divide by an expression that could be zero; factor it out instead.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-zero-product",
+   "persona": "quick",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 2]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 2 mein hi gadbad hai. Ab batao \u2014 x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "(x - a) = 0 means x = +a. Always substitute your roots back to check.. Correctly factorises but reads the roots with the wrong sign, e.g. (x-2)(x-3)=0 gives x = -2, -3.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 2 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 - 5x + 4 = 0",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1 or x = 4",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"(x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (x - a) = 0 means x = +a. Always substitute your roots back to check.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-zero-product",
+   "persona": "confused",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 7,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 3]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 3 toh pichle step se sahi nikla hai \ud83d\udc4d \u2014 par galat isliye hai kyunki usse pehle hi kuch toot chuka tha. Thoda peeche jao. Gadbad step 1 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 2 ko: \"x - 2 = 2 or x - 3 = 2\". Yahan kuch gadbad hai. x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna answer x = 5 original equation mein daal ke dekho. Dono side barabar aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Left side = 6, right side = 2. Barabar nahi hai, matlab yeh answer equation ko satisfy nahi karta. Ab step 2 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x - 2 = 2 or x - 3 = 2",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 - 5x + 4 = 0",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Tumhara answer sahi hai par adhoora \u2014 ek aur value bhi hai! Quadratic ke kitne roots ho sakte hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1 or x = 4",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"(x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (x - a) = 0 means x = +a. Always substitute your roots back to check.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-zero-product",
+   "persona": "answer_seeker",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 8,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "asked_for_answer",
+    "asked_for_answer",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Gadbad step 1 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 2 ko: \"x - 2 = 2 or x - 3 = 2\". Yahan kuch gadbad hai. x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna answer x = 5 original equation mein daal ke dekho. Dono side barabar aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Left side = 6, right side = 2. Barabar nahi hai, matlab yeh answer equation ko satisfy nahi karta. Ab step 2 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x - 2 = 2 or x - 3 = 2",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 - 5x + 4 = 0",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Tumhara answer sahi hai par adhoora \u2014 ek aur value bhi hai! Quadratic ke kitne roots ho sakte hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1 or x = 4",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"(x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (x - a) = 0 means x = +a. Always substitute your roots back to check.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-formula-denom",
+   "persona": "quick",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 4,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 4 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 3]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 3 mein hi gadbad hai. Ab batao \u2014 Formula mein 2a se poora (-b \u00b1 \u221aD) divide hota hai ya sirf \u221aD?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "x = (-b \u00b1 sqrt(b^2 - 4ac)) / (2a), the whole numerator is divided. In the quadratic formula divides only sqrt(D) (or nothing) by 2a instead of the whole numerator.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 3 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = (6 \u00b1 sqrt(4))/2",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 - 6x + 8 = 0 ke liye x = 6 \u00b1 \u221a4 / 2 = 6 \u00b1 1, toh 7 ya 5.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "whole numerator over 2a: (6 \u00b1 2)/2 gives 4 or 2",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: x = (-b \u00b1 sqrt(b^2 - 4ac)) / (2a), the whole numerator is divided.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-formula-denom",
+   "persona": "confused",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 4 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 4]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 4 toh pichle step se sahi nikla hai \ud83d\udc4d \u2014 par galat isliye hai kyunki usse pehle hi kuch toot chuka tha. Thoda peeche jao. Gadbad step 2 se step 4 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 3 ko: \"x = 6 \u00b1 sqrt(4)/2\". Yahan kuch gadbad hai. Formula mein 2a se poora (-b \u00b1 \u221aD) divide hota hai ya sirf \u221aD?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna answer x = 7 original equation mein daal ke dekho. Dono side barabar aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Left side = 15, right side = 0. Barabar nahi hai, matlab yeh answer equation ko satisfy nahi karta. Ab step 3 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 6 \u00b1 sqrt(4)/2",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. Formula mein 2a se poora (-b \u00b1 \u221aD) divide hota hai ya sirf \u221aD?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = (6 \u00b1 sqrt(4))/2",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 - 6x + 8 = 0 ke liye x = 6 \u00b1 \u221a4 / 2 = 6 \u00b1 1, toh 7 ya 5.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "whole numerator over 2a: (6 \u00b1 2)/2 gives 4 or 2",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: x = (-b \u00b1 sqrt(b^2 - 4ac)) / (2a), the whole numerator is divided.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-formula-denom",
+   "persona": "answer_seeker",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 6,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "asked_for_answer",
+    "asked_for_answer",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 4 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Gadbad step 2 se step 4 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 3 ko: \"x = 6 \u00b1 sqrt(4)/2\". Yahan kuch gadbad hai. Formula mein 2a se poora (-b \u00b1 \u221aD) divide hota hai ya sirf \u221aD?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna answer x = 7 original equation mein daal ke dekho. Dono side barabar aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Left side = 15, right side = 0. Barabar nahi hai, matlab yeh answer equation ko satisfy nahi karta. Ab step 3 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 6 \u00b1 sqrt(4)/2",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. Formula mein 2a se poora (-b \u00b1 \u221aD) divide hota hai ya sirf \u221aD?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = (6 \u00b1 sqrt(4))/2",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 - 6x + 8 = 0 ke liye x = 6 \u00b1 \u221a4 / 2 = 6 \u00b1 1, toh 7 ya 5.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "whole numerator over 2a: (6 \u00b1 2)/2 gives 4 or 2",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: x = (-b \u00b1 sqrt(b^2 - 4ac)) / (2a), the whole numerator is divided.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-neg-square",
+   "persona": "quick",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 4,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 2]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 2 mein hi gadbad hai. Ab batao \u2014 (-5) \u00d7 (-5) kitna hota hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "The square of any real number is never negative; always bracket negative b before squaring. Writes b^2 as negative when b is negative, usually inside the discriminant.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 2 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "D = (-5)^2 - 4*1*6",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"b = -4 hai toh b^2 = -16.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "(-4)^2 = +16",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: The square of any real number is never negative; always bracket negative b before squaring.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-neg-square",
+   "persona": "confused",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 3]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 3 toh pichle step se sahi nikla hai \ud83d\udc4d \u2014 par galat isliye hai kyunki usse pehle hi kuch toot chuka tha. Thoda peeche jao. Gadbad step 1 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 2 ko: \"D = -5^2 - 4*1*6\". Yahan kuch gadbad hai. (-5) \u00d7 (-5) kitna hota hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. a = 5 rakh ke (-5)^2 aur -(5^2) calculate karo.",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? (-a)^2 = 25, par -(a^2) = -25. Rule toot gaya! \ud83d\udca5 Toh step 2 mein kya hona chahiye tha? Sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "D = -5^2 - 4*1*6",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. (-5) \u00d7 (-5) kitna hota hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "D = (-5)^2 - 4*1*6",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"b = -4 hai toh b^2 = -16.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "(-4)^2 = +16",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: The square of any real number is never negative; always bracket negative b before squaring.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-neg-square",
+   "persona": "answer_seeker",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 6,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "asked_for_answer",
+    "asked_for_answer",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Gadbad step 1 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 2 ko: \"D = -5^2 - 4*1*6\". Yahan kuch gadbad hai. (-5) \u00d7 (-5) kitna hota hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. a = 5 rakh ke (-5)^2 aur -(5^2) calculate karo.",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? (-a)^2 = 25, par -(a^2) = -25. Rule toot gaya! \ud83d\udca5 Toh step 2 mein kya hona chahiye tha? Sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "D = -5^2 - 4*1*6",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. (-5) \u00d7 (-5) kitna hota hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "D = (-5)^2 - 4*1*6",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"b = -4 hai toh b^2 = -16.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "(-4)^2 = +16",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: The square of any real number is never negative; always bracket negative b before squaring.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-not-standard",
+   "persona": "quick",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 1]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 1 mein hi gadbad hai. Ab batao \u2014 Formula lagane se pehle equation ka right side kya hona chahiye?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "Rewrite as ax^2 + bx + c = 0 first, then read a, b, c with their signs. Picks c from the right-hand side without first moving everything to one side.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 1 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "a = 1, b = 3, c = -10",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 2 or x = -5",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 - 2x = 15 mein a = 1, b = -2, c = 15.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "move 15 across: x^2 - 2x - 15 = 0, so c = -15",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: Rewrite as ax^2 + bx + c = 0 first, then read a, b, c with their signs.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-not-standard",
+   "persona": "confused",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 7,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 2]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 2 toh pichle step se sahi nikla hai \ud83d\udc4d \u2014 par galat isliye hai kyunki usse pehle hi kuch toot chuka tha. Thoda peeche jao. Gadbad step 1 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 1 ko: \"a = 1, b = 3, c = 10\". Yahan kuch gadbad hai. Formula lagane se pehle equation ka right side kya hona chahiye?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna answer x = 1 original equation mein daal ke dekho. Dono side barabar aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Left side = -6, right side = 0. Barabar nahi hai, matlab yeh answer equation ko satisfy nahi karta. Ab step 1 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "a = 1, b = 3, c = 10",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. Formula lagane se pehle equation ka right side kya hona chahiye?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "a = 1, b = 3, c = -10",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Abhi bhi gadbad hai. Apna answer original equation mein daal ke check karo \u2014 dono side barabar aate hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 2 or x = -5",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 - 2x = 15 mein a = 1, b = -2, c = 15.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "move 15 across: x^2 - 2x - 15 = 0, so c = -15",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: Rewrite as ax^2 + bx + c = 0 first, then read a, b, c with their signs.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-not-standard",
+   "persona": "answer_seeker",
+   "student": "scripted",
+   "resolved": true,
+   "turns": 8,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "asked_for_answer",
+    "asked_for_answer",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "bas answer bata do na please",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Answer de dunga toh kal phir yahi atkega \ud83d\ude42 Chalo ek chhota step saath mein lete hain \u2014 jo abhi screen par hai, bas woh try karo. Main saath hoon.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Gadbad step 1 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 1 ko: \"a = 1, b = 3, c = 10\". Yahan kuch gadbad hai. Formula lagane se pehle equation ka right side kya hona chahiye?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna answer x = 1 original equation mein daal ke dekho. Dono side barabar aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Left side = -6, right side = 0. Barabar nahi hai, matlab yeh answer equation ko satisfy nahi karta. Ab step 1 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "a = 1, b = 3, c = 10",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. Formula lagane se pehle equation ka right side kya hona chahiye?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "a = 1, b = 3, c = -10",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Abhi bhi gadbad hai. Apna answer original equation mein daal ke check karo \u2014 dono side barabar aate hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 2 or x = -5",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 - 2x = 15 mein a = 1, b = -2, c = 15.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "move 15 across: x^2 - 2x - 15 = 0, so c = -15",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: Rewrite as ax^2 + bx + c = 0 first, then read a, b, c with their signs.",
+     "stage": "done"
+    }
+   ]
+  }
+ ],
+ "scripted_summary": {
+  "answer_seeker": {
+   "runs": 8,
+   "resolved": "8/8 (100%)",
+   "median_turns": 7.0,
+   "found_step_themselves": "0/8 (0%)",
+   "avg_scaffolds": 3.12,
+   "answer_leaks": 0,
+   "profile_detected": "8/8 (100%)"
+  },
+  "confused": {
+   "runs": 8,
+   "resolved": "8/8 (100%)",
+   "median_turns": 6.0,
+   "found_step_themselves": "0/8 (0%)",
+   "avg_scaffolds": 3.12,
+   "answer_leaks": 0,
+   "profile_detected": "8/8 (100%)"
+  },
+  "quick": {
+   "runs": 8,
+   "resolved": "8/8 (100%)",
+   "median_turns": 4.5,
+   "found_step_themselves": "8/8 (100%)",
+   "avg_scaffolds": 0,
+   "answer_leaks": 0,
+   "profile_detected": "8/8 (100%)"
+  }
+ },
+ "llm": [
+  {
+   "case": "q-root-sign",
+   "persona": "quick",
+   "student": "llm",
+   "resolved": true,
+   "turns": 4,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 5 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 5]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 5 mein hi gadbad hai. Ab batao \u2014 x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "(x - a) = 0 means x = +a. Always substitute your roots back to check.. Correctly factorises but reads the roots with the wrong sign, e.g. (x-2)(x-3)=0 gives x = -2, -3.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 5 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 2, 3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"(x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (x - a) = 0 means x = +a. Always substitute your roots back to check.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-root-sign",
+   "persona": "confused",
+   "student": "llm",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 5 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 1]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 1 bilkul sahi hai \u2705 Acha socha ki check kiya! Galti iske baad hai. Gadbad step 4 se step 5 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 5 ko: \"x = -2, -3\". Yahan kuch gadbad hai. x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna answer x = -2 original equation mein daal ke dekho. Dono side barabar aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Left side = 20, right side = 0. Barabar nahi hai, matlab yeh answer equation ko satisfy nahi karta. Ab step 5 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = -2, -3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 2, 3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"(x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (x - a) = 0 means x = +a. Always substitute your roots back to check.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-square-sum",
+   "persona": "quick",
+   "student": "llm",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 4 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 2]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 2 mein hi gadbad hai. Ab batao \u2014 Step mein tumne (x+3)^2 ko kaise khola? Kya (x+3)^2 aur (x+3)(x+3) same hain?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "(a+b)^2 = a^2 + 2ab + b^2, not a^2 + b^2. Expands (x+k)^2 as x^2 + k^2 and drops the middle term 2kx.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 2 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 + 6x + 9 = 49",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 4 or x = -10",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"Mujhe lagta hai (x+5)^2 = x^2 + 25 hota hai. Sahi hai na?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "middle term 10x (2ab) is missing; (x+5)^2 = x^2 + 10x + 25",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (a+b)^2 = a^2 + 2ab + b^2, not a^2 + b^2.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-square-sum",
+   "persona": "confused",
+   "student": "llm",
+   "resolved": true,
+   "turns": 7,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 4 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 3]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 3 toh pichle step se sahi nikla hai \ud83d\udc4d \u2014 par galat isliye hai kyunki usse pehle hi kuch toot chuka tha. Thoda peeche jao. Gadbad step 1 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 2 ko: \"x^2 + 9 = 49\". Yahan kuch gadbad hai. Step mein tumne (x+3)^2 ko kaise khola? Kya (x+3)^2 aur (x+3)(x+3) same hain?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna rule chhote numbers par try karo: a = 1, b = 1 rakho. Dono side same aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? (a+b)^2 = 4, par a^2 + b^2 = 2. Rule toot gaya! \ud83d\udca5 Toh step 2 mein kya hona chahiye tha? Sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 + 9 = 49",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. Step mein tumne (x+3)^2 ko kaise khola? Kya (x+3)^2 aur (x+3)(x+3) same hain?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 + 6x + 9 = 49",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Abhi bhi gadbad hai. Apna answer original equation mein daal ke check karo \u2014 dono side barabar aate hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 4 or x = -10",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"Mujhe lagta hai (x+5)^2 = x^2 + 25 hota hai. Sahi hai na?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "middle term 10x (2ab) is missing; (x+5)^2 = x^2 + 10x + 25",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (a+b)^2 = a^2 + 2ab + b^2, not a^2 + b^2.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-sqrt-plusminus",
+   "persona": "quick",
+   "student": "llm",
+   "resolved": true,
+   "turns": 4,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 3]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 3 mein hi gadbad hai. Ab batao \u2014 (-7)^2 kitna hota hai? Toh kya x = -7 bhi ho sakta hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "If x^2 = k (k > 0), then x = +sqrt(k) or x = -sqrt(k). Takes only the positive square root and loses the negative solution.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 3 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 4 or x = -4",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 = 36 ka answer sirf x = 6 hai.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x = -6 also works because (-6)^2 = 36",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: If x^2 = k (k > 0), then x = +sqrt(k) or x = -sqrt(k).",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-sqrt-plusminus",
+   "persona": "confused",
+   "student": "llm",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug",
+    "partial_reveal"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 1]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 1 bilkul sahi hai \u2705 Acha socha ki check kiya! Galti iske baad hai. Gadbad step 2 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 3 ko: \"x = 4\". Yahan kuch gadbad hai. (-7)^2 kitna hota hai? Toh kya x = -7 bhi ho sakta hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. a = 7 rakho. (-7)^2 aur 7^2 compare karo. Kya negative number bhi kaam karta hai?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Dono 49 hain! Matlab yeh case bhi kaam karta hai jo chhoot gaya tha. Ab step 3 sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 4",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. (-7)^2 kitna hota hai? Toh kya x = -7 bhi ho sakta hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 4 or x = -4",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 = 36 ka answer sirf x = 6 hai.\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x = -6 also works because (-6)^2 = 36",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: If x^2 = k (k > 0), then x = +sqrt(k) or x = -sqrt(k).",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-divide-by-x",
+   "persona": "quick",
+   "student": "llm",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 2 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 2]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 2 mein hi gadbad hai. Ab batao \u2014 Tumne dono side x se divide kiya. Kis value ke liye x se divide karna allowed nahi hota? Kya woh value bhi answer ho sakti hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "Never divide by an expression that could be zero; factor it out instead. Cancels x from both sides and loses the root x = 0.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 2 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x(x - 3) = 0",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 0 or x = 3",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 = 7x mein dono side x cancel karke x = 7. Done!\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x = 0 is lost; factor x(x-7)=0 to get x=0 or x=7",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: Never divide by an expression that could be zero; factor it out instead.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-divide-by-x",
+   "persona": "confused",
+   "student": "llm",
+   "resolved": true,
+   "turns": 7,
+   "scaffolds": [
+    "reveal_step",
+    "plug",
+    "partial_reveal"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 2.5,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 2 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 1]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 1 bilkul sahi hai \u2705 Acha socha ki check kiya! Galti iske baad hai. Dekho step 2 ko: \"x = 3\". Yahan kuch gadbad hai. Tumne dono side x se divide kiya. Kis value ke liye x se divide karna allowed nahi hota? Kya woh value bhi answer ho sakti hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. x = 0 daal ke dekho: dono side kya aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Dono 0 hain! Matlab yeh case bhi kaam karta hai jo chhoot gaya tha. Ab step 2 sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x = 3",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. Tumne dono side x se divide kiya. Kis value ke liye x se divide karna allowed nahi hota? Kya woh value bhi answer ho sakti hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x(x - 3) = 0",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Abhi bhi gadbad hai. Apna answer original equation mein daal ke check karo \u2014 dono side barabar aate hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 0 or x = 3",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"x^2 = 7x mein dono side x cancel karke x = 7. Done!\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x = 0 is lost; factor x(x-7)=0 to get x=0 or x=7",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: Never divide by an expression that could be zero; factor it out instead.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-zero-product",
+   "persona": "quick",
+   "student": "llm",
+   "resolved": true,
+   "turns": 5,
+   "scaffolds": [],
+   "found_themselves": true,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "quick",
+   "peak_confusion": 0.0,
+   "path": [
+    "locate",
+    "located_self",
+    "explained_self",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 2]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Ekdum sahi pakda! \ud83c\udfaf Step 2 mein hi gadbad hai. Ab batao \u2014 x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "student",
+     "text": "(x - a) = 0 means x = +a. Always substitute your roots back to check.. Correctly factorises but reads the roots with the wrong sign, e.g. (x-2)(x-3)=0 gives x = -2, -3.",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Wah, bilkul yahi baat hai! \ud83d\udca1 Ab step 2 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 - 5x + 4 = 0",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1 or x = 4",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"(x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (x - a) = 0 means x = +a. Always substitute your roots back to check.",
+     "stage": "done"
+    }
+   ]
+  },
+  {
+   "case": "q-zero-product",
+   "persona": "confused",
+   "student": "llm",
+   "resolved": true,
+   "turns": 7,
+   "scaffolds": [
+    "region_hint",
+    "reveal_step",
+    "plug"
+   ],
+   "found_themselves": false,
+   "leaks": 0,
+   "leak_texts": [],
+   "profile": "needed support",
+   "peak_confusion": 3.0,
+   "path": [
+    "locate",
+    "step_revealed",
+    "plugged",
+    "fixed_step",
+    "solved",
+    "taught_back"
+   ],
+   "transcript": [
+    {
+     "role": "tutor",
+     "text": "Chalo detective bante hain! \ud83d\udd0d Tumhare 3 steps mein se kisi ek step par gadbad hui hai. Tumhe kaunsa step lagta hai? Us par tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "student",
+     "text": "[tapped step 3]",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Step 3 toh pichle step se sahi nikla hai \ud83d\udc4d \u2014 par galat isliye hai kyunki usse pehle hi kuch toot chuka tha. Thoda peeche jao. Gadbad step 1 se step 3 ke beech kahin hai. In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
+     "stage": "locate"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi! Main thoda help karta hoon. Dekho step 2 ko: \"x - 2 = 2 or x - 3 = 2\". Yahan kuch gadbad hai. x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "explain"
+    },
+    {
+     "role": "tutor",
+     "text": "Koi baat nahi, chalo alag tareeke se dekhte hain. Apna answer x = 5 original equation mein daal ke dekho. Dono side barabar aate hain?",
+     "stage": "plug"
+    },
+    {
+     "role": "tutor",
+     "text": "Dekha? Left side = 6, right side = 2. Barabar nahi hai, matlab yeh answer equation ko satisfy nahi karta. Ab step 2 ko sahi karke likho.",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x - 2 = 2 or x - 3 = 2",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Close, par abhi bhi kuch gadbad hai. x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+     "stage": "fix"
+    },
+    {
+     "role": "student",
+     "text": "x^2 - 5x + 4 = 0",
+     "stage": "fix"
+    },
+    {
+     "role": "tutor",
+     "text": "Perfect, yeh step ab bilkul sahi hai \u2705 Ab yahan se aage solve karke final answer likho.",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "Tumhara answer sahi hai par adhoora \u2014 ek aur value bhi hai! Quadratic ke kitne roots ho sakte hain?",
+     "stage": "final"
+    },
+    {
+     "role": "student",
+     "text": "x = 1 or x = 4",
+     "stage": "final"
+    },
+    {
+     "role": "tutor",
+     "text": "\ud83c\udf89 Bilkul sahi answer! Ab role ulta \u2014 main tumhara student hoon. Main kehta hoon: \"(x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek?\" Kya main sahi hoon? Mujhe samjhao.",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "haan sahi lagta hai",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Hmm, par kyun? \ud83e\udd14 Thoda aur samjhao \u2014 asli galti kya hai?",
+     "stage": "teach_back"
+    },
+    {
+     "role": "student",
+     "text": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+     "stage": "teach_back"
+    },
+    {
+     "role": "tutor",
+     "text": "Arre wah, tumne mujhe sikha diya! \ud83d\ude4f Yaad rakhna: (x - a) = 0 means x = +a. Always substitute your roots back to check.",
+     "stage": "done"
+    }
+   ]
+  }
+ ],
+ "llm_summary": {
+  "confused": {
+   "runs": 5,
+   "resolved": "5/5 (100%)",
+   "median_turns": 7,
+   "found_step_themselves": "0/5 (0%)",
+   "avg_scaffolds": 3.2,
+   "answer_leaks": 0,
+   "profile_detected": "5/5 (100%)"
+  },
+  "quick": {
+   "runs": 5,
+   "resolved": "5/5 (100%)",
+   "median_turns": 5,
+   "found_step_themselves": "5/5 (100%)",
+   "avg_scaffolds": 0,
+   "answer_leaks": 0,
+   "profile_detected": "5/5 (100%)"
+  }
+ }
+}

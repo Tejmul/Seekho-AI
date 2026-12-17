@@ -1,0 +1,40 @@
+// One small stroke icon family (1.8px, round caps) so nothing relies on emoji.
+type P = { size?: number };
+const base = (size: number) => ({
+  width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
+  strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true,
+});
+
+export const Camera = ({ size = 22 }: P) => (
+  <svg {...base(size)}><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" /><circle cx="12" cy="13" r="3.5" /></svg>
+);
+export const Pencil = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="M4 20h4L19 9l-4-4L4 16v4Z" /><path d="m13.5 6.5 4 4" /></svg>
+);
+export const Arrow = ({ size = 18 }: P) => (
+  <svg {...base(size)}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+export const Search = ({ size = 20 }: P) => (
+  <svg {...base(size)}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+);
+export const Check = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+);
+export const Swap = ({ size = 20 }: P) => (
+  <svg {...base(size)}><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7" /></svg>
+);
+export const Flask = ({ size = 18 }: P) => (
+  <svg {...base(size)}><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3" /><path d="M7.5 15h9" /></svg>
+);
+export const Tap = ({ size = 18 }: P) => (
+  <svg {...base(size)}><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L9 15.5" /></svg>
+);
+export const Eye = ({ size = 18 }: P) => (
+  <svg {...base(size)}><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+);
+export const Plus = ({ size = 18 }: P) => (
+  <svg {...base(size)}><path d="M12 5v14M5 12h14" /></svg>
+);
+export const Close = ({ size = 18 }: P) => (
+  <svg {...base(size)}><path d="M6 6l12 12M18 6 6 18" /></svg>
+);

@@ -1,0 +1,1039 @@
+[
+ {
+  "id": "Q-SQUARE-SUM",
+  "chapter": "quadratics",
+  "error_kind": "conceptual",
+  "title": "Squaring a sum term by term",
+  "pattern": "(a+b)^2 = a^2 + b^2",
+  "description": "Expands (x+k)^2 as x^2 + k^2 and drops the middle term 2kx.",
+  "why": "Treats squaring like multiplication by a number that distributes over +. Powers do not distribute over addition.",
+  "signals": [
+   "(x+3)^2 = x^2 + 9",
+   "middle term missing",
+   "square of a bracket expanded wrongly"
+  ],
+  "probe": "Step mein tumne (x+3)^2 ko kaise khola? Kya (x+3)^2 aur (x+3)(x+3) same hain?",
+  "counterexample": {
+   "left": "(a+b)^2",
+   "right": "a^2 + b^2",
+   "vars": {
+    "a": 1,
+    "b": 1
+   },
+   "prompt": "Apna rule chhote numbers par try karo: a = 1, b = 1 rakho. Dono side same aate hain?",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Solve: (x+1)^2 = 9",
+   "equations": [
+    "(x+1)^2 = 9"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "(x+3)^2 ka matlab hai (x+3)(x+3). Isko kholo toh x^2 + 3x + 3x + 9 = x^2 + 6x + 9 aata hai. Beech wala 6x hi chhoot gaya tha.",
+  "rule": "(a+b)^2 = a^2 + 2ab + b^2, not a^2 + b^2",
+  "teach_back": "Mujhe lagta hai (x+5)^2 = x^2 + 25 hota hai. Sahi hai na?",
+  "teach_back_key": "middle term 10x (2ab) is missing; (x+5)^2 = x^2 + 10x + 25"
+ },
+ {
+  "id": "Q-SQUARE-DIFF",
+  "chapter": "quadratics",
+  "error_kind": "conceptual",
+  "title": "Squaring a difference term by term",
+  "pattern": "(a-b)^2 = a^2 - b^2",
+  "description": "Expands (x-k)^2 as x^2 - k^2, confusing it with the difference of squares.",
+  "why": "Mixes up (a-b)^2 with a^2 - b^2 = (a-b)(a+b).",
+  "signals": [
+   "(x-4)^2 = x^2 - 16",
+   "(a-b)^2 = a^2 - b^2"
+  ],
+  "probe": "(x-4)^2 ko (x-4)(x-4) likh kar kholo. Kya aata hai?",
+  "counterexample": {
+   "left": "(a-b)^2",
+   "right": "a^2 - b^2",
+   "vars": {
+    "a": 3,
+    "b": 1
+   },
+   "prompt": "a = 3, b = 1 rakh ke dono side calculate karo.",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Solve: (x-2)^2 = 16",
+   "equations": [
+    "(x-2)^2 = 16"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "(a-b)^2 = a^2 - 2ab + b^2. a^2 - b^2 toh (a-b)(a+b) hota hai — dono alag cheezein hain.",
+  "rule": "(a-b)^2 = a^2 - 2ab + b^2",
+  "teach_back": "(x-3)^2 = x^2 - 9. Yeh toh pakka sahi hai, right?",
+  "teach_back_key": "should be x^2 - 6x + 9; x^2 - 9 is (x-3)(x+3)"
+ },
+ {
+  "id": "Q-ROOT-SIGN",
+  "chapter": "quadratics",
+  "error_kind": "slip",
+  "title": "Wrong sign when reading roots from factors",
+  "pattern": "(x-a)(x-b)=0 => x = -a, -b",
+  "description": "Correctly factorises but reads the roots with the wrong sign, e.g. (x-2)(x-3)=0 gives x = -2, -3.",
+  "why": "Copies the number inside the bracket along with its sign instead of solving x - 2 = 0.",
+  "signals": [
+   "(x-2)(x-3) = 0 then x = -2, -3",
+   "roots have opposite sign",
+   "factorisation correct but answer wrong"
+  ],
+  "probe": "x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+  "counterexample": null,
+  "twin": {
+   "question": "Solve: (x-4)(x+1) = 0",
+   "equations": [
+    "(x-4)(x+1) = 0"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "(x-2) = 0 tab hota hai jab x = 2. Bracket ke andar ka sign ulta ho jaata hai jab hum x nikaalte hain.",
+  "rule": "(x - a) = 0 means x = +a. Always substitute your roots back to check.",
+  "teach_back": "(x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek?",
+  "teach_back_key": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip"
+ },
+ {
+  "id": "Q-SQRT-PLUSMINUS",
+  "chapter": "quadratics",
+  "error_kind": "conceptual",
+  "title": "Forgetting the negative square root",
+  "pattern": "x^2 = k => x = sqrt(k) only",
+  "description": "Takes only the positive square root and loses the negative solution.",
+  "why": "Remembers sqrt(9) = 3 and forgets that (-3)^2 = 9 too.",
+  "signals": [
+   "x^2 = 49 so x = 7",
+   "only one root for a quadratic",
+   "x + 3 = 7 from (x+3)^2 = 49"
+  ],
+  "probe": "(-7)^2 kitna hota hai? Toh kya x = -7 bhi ho sakta hai?",
+  "counterexample": {
+   "left": "(-a)^2",
+   "right": "a^2",
+   "vars": {
+    "a": 7
+   },
+   "prompt": "a = 7 rakho. (-7)^2 aur 7^2 compare karo. Kya negative number bhi kaam karta hai?",
+   "expect": "equal"
+  },
+  "twin": {
+   "question": "Solve: x^2 = 25",
+   "equations": [
+    "x^2 = 25"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "Jab x^2 = 49, toh x = 7 bhi chalega aur x = -7 bhi, kyunki dono ka square 49 hai. Isliye ± lagate hain.",
+  "rule": "If x^2 = k (k > 0), then x = +sqrt(k) or x = -sqrt(k)",
+  "teach_back": "x^2 = 36 ka answer sirf x = 6 hai.",
+  "teach_back_key": "x = -6 also works because (-6)^2 = 36"
+ },
+ {
+  "id": "Q-DIVIDE-BY-X",
+  "chapter": "quadratics",
+  "error_kind": "conceptual",
+  "title": "Dividing both sides by the variable",
+  "pattern": "x^2 = kx => x = k",
+  "description": "Cancels x from both sides and loses the root x = 0.",
+  "why": "Dividing by x is only allowed when x is not zero, but x = 0 may itself be a root.",
+  "signals": [
+   "x^2 = 3x so x = 3",
+   "cancelled x",
+   "lost root 0"
+  ],
+  "probe": "Tumne dono side x se divide kiya. Kis value ke liye x se divide karna allowed nahi hota? Kya woh value bhi answer ho sakti hai?",
+  "counterexample": {
+   "left": "x^2",
+   "right": "3*x",
+   "vars": {
+    "x": 0
+   },
+   "prompt": "x = 0 daal ke dekho: dono side kya aate hain?",
+   "expect": "equal"
+  },
+  "twin": {
+   "question": "Solve: x^2 = 5x",
+   "equations": [
+    "x^2 = 5x"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "x se divide mat karo — x khud 0 ho sakta hai. Sab ek side laao aur x common nikaalo: x(x - k) = 0, toh x = 0 bhi ek answer hai aur x = k bhi.",
+  "rule": "Never divide by an expression that could be zero; factor it out instead",
+  "teach_back": "x^2 = 7x mein dono side x cancel karke x = 7. Done!",
+  "teach_back_key": "x = 0 is lost; factor x(x-7)=0 to get x=0 or x=7"
+ },
+ {
+  "id": "Q-ZERO-PRODUCT-NONZERO",
+  "chapter": "quadratics",
+  "error_kind": "conceptual",
+  "title": "Using the zero-product rule when the product is not zero",
+  "pattern": "(x-a)(x-b) = c => x-a = c or x-b = c",
+  "description": "Sets each factor equal to a non-zero right-hand side.",
+  "why": "The rule 'if AB = 0 then A = 0 or B = 0' only works for zero. 2 x 3 = 6 but neither factor is 6.",
+  "signals": [
+   "(x-2)(x-3) = 6 then x - 2 = 6",
+   "factor equal to a non-zero number"
+  ],
+  "probe": "Agar A × B = 6 hai, toh kya A ya B mein se ek 6 hona hi chahiye?",
+  "counterexample": {
+   "left": "2*3",
+   "right": "6",
+   "vars": {},
+   "prompt": "2 × 3 = 6, par na 2 = 6 hai na 3 = 6. Zero ke saath hi yeh rule chalta hai.",
+   "expect": "equal"
+  },
+  "twin": {
+   "question": "Solve: x(x-1) = 2",
+   "equations": [
+    "x(x-1) = 2"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "Pehle sab terms ek side laao taaki right side 0 ho jaaye, phir factorise karo. Tabhi har factor = 0 rakh sakte ho.",
+  "rule": "Make one side 0 before using 'each factor = 0'",
+  "teach_back": "(x-1)(x-4) = 10, toh x - 1 = 10 ya x - 4 = 10.",
+  "teach_back_key": "the rule only works when the product is 0; expand and move 10 across first"
+ },
+ {
+  "id": "Q-SPLIT-MIDDLE",
+  "chapter": "quadratics",
+  "error_kind": "procedural",
+  "title": "Splitting the middle term with the wrong product",
+  "pattern": "ax^2+bx+c: pick numbers with product c instead of ac",
+  "description": "When a is not 1, chooses two numbers whose product is c (not a·c) and whose sum is b.",
+  "why": "Learnt the shortcut for x^2 + bx + c and applies it when the leading coefficient is not 1.",
+  "signals": [
+   "2x^2 + 7x + 3 split as 6x + x",
+   "product should be ac",
+   "factorisation does not match"
+  ],
+  "probe": "Splitting ke liye do numbers ka product kitna hona chahiye — c ya a×c?",
+  "counterexample": {
+   "left": "(2*x + 3)*(x + 1)",
+   "right": "2*x^2 + 7*x + 3",
+   "vars": {
+    "x": 1
+   },
+   "prompt": "Apne factors (2x + 3)(x + 1) ko wapas multiply karo — kya original 2x^2 + 7x + 3 aata hai? x = 1 rakh ke check karo.",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Solve: 2x^2 + 5x + 2 = 0",
+   "equations": [
+    "2x^2 + 5x + 2 = 0"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "2x^2 + 7x + 3 mein a×c = 6. Aise do numbers chahiye jinka product 6 aur sum 7 ho: 6 aur 1. Toh 2x^2 + 6x + x + 3.",
+  "rule": "Split b into two numbers whose product is a·c and sum is b",
+  "teach_back": "3x^2 + 10x + 3 ke liye main aise numbers dhoondhunga jinka product 3 aur sum 10 ho.",
+  "teach_back_key": "product must be a*c = 9 (9 and 1), not c = 3"
+ },
+ {
+  "id": "Q-FORMULA-DENOM",
+  "chapter": "quadratics",
+  "error_kind": "procedural",
+  "title": "Dividing only the square root by 2a",
+  "pattern": "x = -b ± sqrt(D)/2a",
+  "description": "In the quadratic formula divides only sqrt(D) (or nothing) by 2a instead of the whole numerator.",
+  "why": "Writes the formula on one line and loses the fraction bar's reach.",
+  "signals": [
+   "x = -b ± sqrt(D)/2a",
+   "only root divided",
+   "denominator 2a applied to part"
+  ],
+  "probe": "Formula mein 2a se poora (-b ± √D) divide hota hai ya sirf √D?",
+  "counterexample": null,
+  "twin": {
+   "question": "Solve using the formula: x^2 - 4x + 3 = 0",
+   "equations": [
+    "x^2 - 4x + 3 = 0"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "x = (-b ± √D) / (2a). Bracket lagana zaroori hai — 2a poore numerator ko divide karta hai.",
+  "rule": "x = (-b ± sqrt(b^2 - 4ac)) / (2a), the whole numerator is divided",
+  "teach_back": "x^2 - 6x + 8 = 0 ke liye x = 6 ± √4 / 2 = 6 ± 1, toh 7 ya 5.",
+  "teach_back_key": "whole numerator over 2a: (6 ± 2)/2 gives 4 or 2"
+ },
+ {
+  "id": "Q-FORMULA-NEG-B",
+  "chapter": "quadratics",
+  "error_kind": "slip",
+  "title": "Using +b instead of -b in the formula",
+  "pattern": "x = (b ± sqrt(D))/2a",
+  "description": "Forgets the minus sign in front of b, so both roots come out with the wrong sign.",
+  "why": "Sign slip, especially when b itself is negative and a double negative appears.",
+  "signals": [
+   "roots have opposite sign",
+   "b used instead of -b",
+   "-(-5) written as -5"
+  ],
+  "probe": "Formula -b se shuru hota hai. Yahan b = -5 hai, toh -b kitna hoga?",
+  "counterexample": null,
+  "twin": {
+   "question": "Solve using the formula: x^2 - 3x + 2 = 0",
+   "equations": [
+    "x^2 - 3x + 2 = 0"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "Agar b = -5 hai toh -b = -(-5) = +5. Do minus milke plus ban jaate hain.",
+  "rule": "-b means 'the opposite of b'; if b is negative, -b is positive",
+  "teach_back": "x^2 - 7x + 10 = 0 mein -b = -7 hoga.",
+  "teach_back_key": "b = -7 so -b = +7"
+ },
+ {
+  "id": "Q-NEG-SQUARE",
+  "chapter": "quadratics",
+  "error_kind": "slip",
+  "title": "Squaring a negative gives a negative",
+  "pattern": "(-5)^2 = -25",
+  "description": "Writes b^2 as negative when b is negative, usually inside the discriminant.",
+  "why": "Reads -5^2 instead of (-5)^2.",
+  "signals": [
+   "D = -25 - 24",
+   "b^2 negative",
+   "discriminant sign wrong"
+  ],
+  "probe": "(-5) × (-5) kitna hota hai?",
+  "counterexample": {
+   "left": "(-a)^2",
+   "right": "-(a^2)",
+   "vars": {
+    "a": 5
+   },
+   "prompt": "a = 5 rakh ke (-5)^2 aur -(5^2) calculate karo.",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Find the discriminant D of x^2 - 3x - 4 = 0",
+   "equations": [
+    "D = (-3)^2 - 4*1*(-4)"
+   ],
+   "unknowns": [
+    "D"
+   ],
+   "target": [
+    "D"
+   ]
+  },
+  "explanation": "Kisi bhi number ka square kabhi negative nahi hota. (-5)^2 = (-5)(-5) = +25.",
+  "rule": "The square of any real number is never negative; always bracket negative b before squaring",
+  "teach_back": "b = -4 hai toh b^2 = -16.",
+  "teach_back_key": "(-4)^2 = +16"
+ },
+ {
+  "id": "Q-NOT-STANDARD-FORM",
+  "chapter": "quadratics",
+  "error_kind": "procedural",
+  "title": "Reading a, b, c before making the equation = 0",
+  "pattern": "x^2 + 3x = 10 => c = 10",
+  "description": "Picks c from the right-hand side without first moving everything to one side.",
+  "why": "Forgets the formula needs ax^2 + bx + c = 0.",
+  "signals": [
+   "c taken from right hand side",
+   "equation not in standard form",
+   "sign of c wrong"
+  ],
+  "probe": "Formula lagane se pehle equation ka right side kya hona chahiye?",
+  "counterexample": null,
+  "twin": {
+   "question": "Solve: x^2 + x = 6",
+   "equations": [
+    "x^2 + x = 6"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "Pehle sab ek side le jao: x^2 + 3x - 10 = 0. Ab c = -10 hai, +10 nahi.",
+  "rule": "Rewrite as ax^2 + bx + c = 0 first, then read a, b, c with their signs",
+  "teach_back": "x^2 - 2x = 15 mein a = 1, b = -2, c = 15.",
+  "teach_back_key": "move 15 across: x^2 - 2x - 15 = 0, so c = -15"
+ },
+ {
+  "id": "Q-NATURE-ROOTS",
+  "chapter": "quadratics",
+  "error_kind": "conceptual",
+  "title": "Mixing up what the discriminant says",
+  "pattern": "D = 0 => no roots / D < 0 => equal roots",
+  "description": "Confuses the cases of the discriminant when stating the nature of roots.",
+  "why": "Memorised the three cases without the reason: sqrt(D) must exist and ± sqrt(0) gives one value.",
+  "signals": [
+   "nature of roots",
+   "D = 0 so no real roots",
+   "D negative so equal roots"
+  ],
+  "probe": "Agar D = 0 hai toh ±√D kitne alag values deta hai?",
+  "counterexample": null,
+  "twin": {
+   "question": "Find the discriminant of x^2 - 6x + 9 = 0",
+   "equations": [
+    "D = (-6)^2 - 4*1*9"
+   ],
+   "unknowns": [
+    "D"
+   ],
+   "target": [
+    "D"
+   ]
+  },
+  "explanation": "D > 0: do alag real roots. D = 0: dono roots barabar (±0 same hai). D < 0: koi real root nahi, kyunki negative ka square root real nahi.",
+  "rule": "D > 0 two distinct, D = 0 two equal, D < 0 no real roots",
+  "teach_back": "D = 0 ka matlab equation ka koi solution nahi hai.",
+  "teach_back_key": "D = 0 means two equal real roots, x = -b/2a"
+ },
+ {
+  "id": "AP-NTH-TERM",
+  "chapter": "ap",
+  "error_kind": "conceptual",
+  "title": "Using a + nd for the nth term",
+  "pattern": "a_n = a + nd",
+  "description": "Uses n instead of (n-1) jumps of d to reach the nth term.",
+  "why": "Forgets that the first term already counts as term 1, so only (n-1) steps of d are added.",
+  "signals": [
+   "a_10 = a + 10d",
+   "a_n = a + nd",
+   "off by one d"
+  ],
+  "probe": "Pehla term a hai. Doosre term tak pahunchne ke liye kitni baar d add kiya?",
+  "counterexample": {
+   "left": "a + 2*d",
+   "right": "a + (2-1)*d",
+   "vars": {
+    "a": 2,
+    "d": 5
+   },
+   "prompt": "AP 2, 7, 12... ka 2nd term 7 hai. a + nd formula se n = 2 rakh ke check karo.",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Find the 5th term of the AP 3, 7, 11, ...",
+   "equations": [
+    "a = 3",
+    "d = 4",
+    "a_5 = a + (5-1)*d"
+   ],
+   "unknowns": [
+    "a",
+    "d",
+    "a_5"
+   ],
+   "target": [
+    "a_5"
+   ]
+  },
+  "explanation": "Term 1 = a, term 2 = a + d, term 3 = a + 2d... toh term n = a + (n-1)d. Jitna term number, usse ek kam baar d.",
+  "rule": "a_n = a + (n-1)d",
+  "teach_back": "AP 5, 8, 11... ka 4th term = 5 + 4×3 = 17.",
+  "teach_back_key": "only 3 jumps: 5 + 3×3 = 14"
+ },
+ {
+  "id": "AP-COMMON-DIFF-ORDER",
+  "chapter": "ap",
+  "error_kind": "procedural",
+  "title": "Subtracting terms in the wrong order",
+  "pattern": "d = a_1 - a_2",
+  "description": "Computes the common difference as earlier term minus later term, flipping its sign.",
+  "why": "Subtracts 'bigger minus smaller' by habit instead of 'next minus previous'.",
+  "signals": [
+   "d negative for increasing AP",
+   "d = 2 - 7",
+   "d positive for decreasing AP"
+  ],
+  "probe": "d = (agla term) - (pichla term). Tumne kaunsa kisme se ghataya?",
+  "counterexample": null,
+  "twin": {
+   "question": "Find d for the AP 10, 7, 4, ...",
+   "equations": [
+    "d = 7 - 10"
+   ],
+   "unknowns": [
+    "d"
+   ],
+   "target": [
+    "d"
+   ]
+  },
+  "explanation": "AP 10, 7, 4 mein har baar 3 kam ho raha hai, toh d = 7 - 10 = -3. Hamesha agla minus pichla.",
+  "rule": "d = a_2 - a_1 (next minus previous); decreasing AP has negative d",
+  "teach_back": "AP 20, 15, 10 ka d = 20 - 15 = 5.",
+  "teach_back_key": "d = 15 - 20 = -5, the AP is decreasing"
+ },
+ {
+  "id": "AP-SUM-FORMULA",
+  "chapter": "ap",
+  "error_kind": "procedural",
+  "title": "Using a instead of 2a in the sum formula",
+  "pattern": "S_n = n/2 (a + (n-1)d)",
+  "description": "Writes the sum formula with a instead of 2a.",
+  "why": "Mixes the nth-term formula into the sum formula.",
+  "signals": [
+   "S_n = n/2 (a + (n-1)d)",
+   "2a missing",
+   "sum too small"
+  ],
+  "probe": "Sum formula mein bracket ke andar a hai ya 2a?",
+  "counterexample": {
+   "left": "n/2*(a + (n-1)*d)",
+   "right": "n/2*(2*a + (n-1)*d)",
+   "vars": {
+    "n": 2,
+    "a": 1,
+    "d": 1
+   },
+   "prompt": "AP 1, 2: sum = 3 hona chahiye. n = 2, a = 1, d = 1 daal ke dono formulas check karo.",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Find the sum of the first 4 terms of 1, 3, 5, ...",
+   "equations": [
+    "a = 1",
+    "d = 2",
+    "S_4 = 4/2*(2*a + (4-1)*d)"
+   ],
+   "unknowns": [
+    "a",
+    "d",
+    "S_4"
+   ],
+   "target": [
+    "S_4"
+   ]
+  },
+  "explanation": "S_n = n/2 [2a + (n-1)d]. Yeh (pehla term + aakhri term) × n/2 se aata hai, aur pehla + aakhri = a + a + (n-1)d = 2a + (n-1)d.",
+  "rule": "S_n = n/2 [2a + (n-1)d] = n/2 (a + l)",
+  "teach_back": "1 + 2 + 3 ka sum = 3/2 (1 + 2×1) = 4.5.",
+  "teach_back_key": "should be 3/2 (2×1 + 2×1) = 6; 2a is missing"
+ },
+ {
+  "id": "AP-SUM-VS-TERM",
+  "chapter": "ap",
+  "error_kind": "misread",
+  "title": "Finding a term when the sum was asked (or vice versa)",
+  "pattern": "asked S_n, computed a_n",
+  "description": "Answers a different question than the one asked: nth term instead of sum of n terms.",
+  "why": "Reads 'first 10 terms' and '10th term' as the same thing.",
+  "signals": [
+   "sum of first n terms",
+   "computed a_n instead of S_n",
+   "question asks sum"
+  ],
+  "probe": "Question dobara padho: '10th term' maanga hai ya 'pehle 10 terms ka sum'?",
+  "counterexample": null,
+  "twin": {
+   "question": "Find the sum of the first 3 terms of 2, 4, 6, ...",
+   "equations": [
+    "S_3 = 2 + 4 + 6"
+   ],
+   "unknowns": [
+    "S_3"
+   ],
+   "target": [
+    "S_3"
+   ]
+  },
+  "explanation": "'10th term' ek single number hai (a_10). 'First 10 terms ka sum' saare 10 terms ka total hai (S_10).",
+  "rule": "a_n = one term; S_n = sum of the first n terms",
+  "teach_back": "'Sum of first 5 terms' ke liye main a_5 nikaalunga.",
+  "teach_back_key": "need S_5, the total of 5 terms, not the 5th term"
+ },
+ {
+  "id": "AP-NUMBER-OF-TERMS",
+  "chapter": "ap",
+  "error_kind": "conceptual",
+  "title": "Counting terms without the +1",
+  "pattern": "n = (l - a)/d",
+  "description": "Finds the number of terms as (last - first)/d and forgets to add 1.",
+  "why": "Counts the gaps between terms instead of the terms (fence-post error).",
+  "signals": [
+   "how many terms",
+   "n = (l-a)/d",
+   "one term short"
+  ],
+  "probe": "3, 5, 7 mein kitne terms hain? (7-3)/2 kitna aata hai?",
+  "counterexample": {
+   "left": "(l - a)/d",
+   "right": "(l - a)/d + 1",
+   "vars": {
+    "l": 7,
+    "a": 3,
+    "d": 2
+   },
+   "prompt": "3, 5, 7 mein clearly 3 terms hain. l = 7, a = 3, d = 2 daal ke dono check karo.",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "How many terms are in 4, 7, 10, ..., 19?",
+   "equations": [
+    "19 = 4 + (n-1)*3"
+   ],
+   "unknowns": [
+    "n"
+   ],
+   "target": [
+    "n"
+   ]
+  },
+  "explanation": "(l - a)/d gaps ginta hai. Terms hamesha gaps se ek zyada hote hain. Ya seedha a_n = a + (n-1)d mein l rakh ke n nikaalo.",
+  "rule": "Use l = a + (n-1)d and solve for n",
+  "teach_back": "2, 4, 6, ..., 20 mein (20-2)/2 = 9 terms hain.",
+  "teach_back_key": "there are 10 terms: gaps + 1"
+ },
+ {
+  "id": "AP-NEG-D-SLIP",
+  "chapter": "ap",
+  "error_kind": "slip",
+  "title": "Dropping the sign of a negative d in later steps",
+  "pattern": "d = -3 used as +3",
+  "description": "Finds d correctly as negative but substitutes it as positive later.",
+  "why": "Sign gets lost while copying into the formula.",
+  "signals": [
+   "d negative earlier then positive",
+   "decreasing AP terms increase"
+  ],
+  "probe": "Step mein d ki value kya use ki? Upar tumne d kitna nikala tha?",
+  "counterexample": null,
+  "twin": {
+   "question": "Find the 4th term of 20, 17, 14, ...",
+   "equations": [
+    "a = 20",
+    "d = -3",
+    "a_4 = a + (4-1)*d"
+   ],
+   "unknowns": [
+    "a",
+    "d",
+    "a_4"
+   ],
+   "target": [
+    "a_4"
+   ]
+  },
+  "explanation": "Agar d = -3 hai toh formula mein (n-1)(-3) aayega. Sign bracket mein rakho taaki gum na ho.",
+  "rule": "Substitute negative values inside brackets",
+  "teach_back": "AP 30, 25, 20 ka 5th term = 30 + 4×5 = 50.",
+  "teach_back_key": "d = -5 so 30 + 4×(-5) = 10"
+ },
+ {
+  "id": "AP-SUM-LAST-TERM",
+  "chapter": "ap",
+  "error_kind": "procedural",
+  "title": "Forgetting to halve in n(a + l)/2",
+  "pattern": "S_n = n(a + l)",
+  "description": "Uses n(a + l) without dividing by 2.",
+  "why": "Remembers 'first plus last times n' but not that it pairs terms up.",
+  "signals": [
+   "S_n = n(a+l)",
+   "sum is double",
+   "forgot /2"
+  ],
+  "probe": "1 + 2 + 3 + 4 = 10. Kya 4 × (1 + 4) = 10 aata hai?",
+  "counterexample": {
+   "left": "n*(a + l)",
+   "right": "n*(a + l)/2",
+   "vars": {
+    "n": 4,
+    "a": 1,
+    "l": 4
+   },
+   "prompt": "1 + 2 + 3 + 4 = 10. n = 4, a = 1, l = 4 daal ke dono formulas check karo.",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Find 1 + 2 + ... + 10",
+   "equations": [
+    "S = 10*(1 + 10)/2"
+   ],
+   "unknowns": [
+    "S"
+   ],
+   "target": [
+    "S"
+   ]
+  },
+  "explanation": "Pehla + aakhri, doosra + second-last... har pair ka sum (a + l) hai aur aise n/2 pairs hain. Isliye n/2 × (a + l).",
+  "rule": "S_n = n/2 (a + l)",
+  "teach_back": "2 + 4 + 6 = 3 × (2 + 6) = 24.",
+  "teach_back_key": "should be 3/2 × 8 = 12"
+ },
+ {
+  "id": "LIN-DISTRIBUTE-PARTIAL",
+  "chapter": "linear",
+  "error_kind": "procedural",
+  "title": "Multiplying only the first term inside a bracket",
+  "pattern": "k(a - b) = ka - b",
+  "description": "Expands 2(5 - y) as 10 - y instead of 10 - 2y.",
+  "why": "Distributes to the first term only.",
+  "signals": [
+   "2(5 - y) = 10 - y",
+   "bracket expanded partially",
+   "substitution step wrong"
+  ],
+  "probe": "2(5 - y) mein 2 kis-kis se multiply hota hai?",
+  "counterexample": {
+   "left": "2*(5 - y)",
+   "right": "10 - y",
+   "vars": {
+    "y": 1
+   },
+   "prompt": "y = 1 rakh ke dono side calculate karo.",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Solve: x + y = 4, 3x + y = 10 (use substitution)",
+   "equations": [
+    "x + y = 4",
+    "3x + y = 10"
+   ],
+   "unknowns": [
+    "x",
+    "y"
+   ],
+   "target": [
+    "x",
+    "y"
+   ]
+  },
+  "explanation": "Bracket ke bahar wala number andar ke har term se multiply hota hai: 2(5 - y) = 2×5 - 2×y = 10 - 2y.",
+  "rule": "k(a + b) = ka + kb, every term gets multiplied",
+  "teach_back": "3(x + 4) = 3x + 4.",
+  "teach_back_key": "3 multiplies 4 too: 3x + 12"
+ },
+ {
+  "id": "LIN-DISTRIBUTE-NEG",
+  "chapter": "linear",
+  "error_kind": "slip",
+  "title": "Minus sign not distributed over a bracket",
+  "pattern": "-(a - b) = -a - b",
+  "description": "Subtracts a bracket but changes the sign of only the first term.",
+  "why": "Forgets that the minus multiplies every term inside.",
+  "signals": [
+   "-(y - 3) = -y - 3",
+   "sign error after subtracting bracket",
+   "elimination subtraction"
+  ],
+  "probe": "-(y - 3) ka matlab -1 × (y - 3). Dono terms ka sign badlega?",
+  "counterexample": {
+   "left": "-(y - 3)",
+   "right": "-y - 3",
+   "vars": {
+    "y": 0
+   },
+   "prompt": "y = 0 rakho. Dono side kya aate hain?",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Solve: 5 - (x - 2) = 4",
+   "equations": [
+    "5 - (x - 2) = 4"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "Minus bracket ke har term ka sign palat deta hai: -(y - 3) = -y + 3.",
+  "rule": "-(a - b) = -a + b",
+  "teach_back": "10 - (x + 2) = 10 - x + 2.",
+  "teach_back_key": "should be 10 - x - 2"
+ },
+ {
+  "id": "LIN-TRANSPOSE-SIGN",
+  "chapter": "linear",
+  "error_kind": "procedural",
+  "title": "Moving a term across = without changing its sign",
+  "pattern": "x + a = b => x = b + a",
+  "description": "Transposes a term to the other side but keeps the same sign.",
+  "why": "Thinks of 'moving' terms instead of doing the same operation to both sides.",
+  "signals": [
+   "x + 3 = 7 then x = 10",
+   "sign not changed when transposing",
+   "term moved across"
+  ],
+  "probe": "x + 3 = 7 mein dono side se 3 ghataoge toh kya bachega?",
+  "counterexample": null,
+  "twin": {
+   "question": "Solve: 2x + 5 = 11",
+   "equations": [
+    "2x + 5 = 11"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "Transpose ka asli matlab hai dono side same kaam karna. x + 3 = 7 mein dono side -3 karo: x = 7 - 3 = 4.",
+  "rule": "Whatever you do to one side, do to the other; +a becomes -a when it crosses",
+  "teach_back": "y - 4 = 6, toh y = 6 - 4 = 2.",
+  "teach_back_key": "add 4 to both sides: y = 10"
+ },
+ {
+  "id": "LIN-DIVIDE-ONE-TERM",
+  "chapter": "linear",
+  "error_kind": "conceptual",
+  "title": "Dividing only one term by the coefficient",
+  "pattern": "2x + 4 = 10 => x + 4 = 5",
+  "description": "Divides some terms of the equation by a number but not all of them.",
+  "why": "Wants to isolate x and forgets the division applies to every term.",
+  "signals": [
+   "2x + 4 = 10 then x + 4 = 5",
+   "divided partially"
+  ],
+  "probe": "Dono side ko 2 se divide kiya toh 4 ka kya hua?",
+  "counterexample": {
+   "left": "(2*x + 4)/2",
+   "right": "x + 4",
+   "vars": {
+    "x": 1
+   },
+   "prompt": "x = 1 rakh ke dono expressions compare karo.",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Solve: 3x + 6 = 15",
+   "equations": [
+    "3x + 6 = 15"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "Divide karna hai toh har term ko: (2x + 4)/2 = x + 2. Ya pehle 4 ko doosri side bhejo, phir divide karo.",
+  "rule": "Divide every term, or first isolate the x-term",
+  "teach_back": "4x + 8 = 20 ko 4 se divide: x + 8 = 5.",
+  "teach_back_key": "x + 2 = 5, so x = 3"
+ },
+ {
+  "id": "LIN-ELIM-SUBTRACT",
+  "chapter": "linear",
+  "error_kind": "procedural",
+  "title": "Subtracting equations term by term with sign errors",
+  "pattern": "(a1x+b1y) - (a2x - b2y) => b1y - b2y",
+  "description": "In elimination, subtracts one equation from another and mishandles the signs of later terms.",
+  "why": "Only the first term gets subtracted carefully; negatives inside the second equation get missed.",
+  "signals": [
+   "elimination",
+   "subtracted equations",
+   "y term sign wrong after subtraction"
+  ],
+  "probe": "Doosri equation ke har term ka sign ulta karke add karo. Har term ke saath kiya?",
+  "counterexample": null,
+  "twin": {
+   "question": "Solve: x + 2y = 8, x - y = 2 (use elimination)",
+   "equations": [
+    "x + 2y = 8",
+    "x - y = 2"
+   ],
+   "unknowns": [
+    "x",
+    "y"
+   ],
+   "target": [
+    "x",
+    "y"
+   ]
+  },
+  "explanation": "Subtract karna = poori doosri equation ka sign badal ke add karna. 2y - (-y) = 3y hota hai, y nahi.",
+  "rule": "To subtract an equation, change every sign in it and add",
+  "teach_back": "(3x + 2y = 12) - (x - 2y = 4) se 2x = 8 aata hai.",
+  "teach_back_key": "2y - (-2y) = 4y, so 2x + 4y = 8"
+ },
+ {
+  "id": "LIN-SCALE-PARTIAL",
+  "chapter": "linear",
+  "error_kind": "procedural",
+  "title": "Multiplying an equation but not every term",
+  "pattern": "k(ax + by = c) => kax + by = kc",
+  "description": "Scales an equation to match coefficients but misses one term.",
+  "why": "Rushes to make one coefficient match and skips the others.",
+  "signals": [
+   "multiplied equation by",
+   "coefficient not scaled",
+   "elimination setup"
+  ],
+  "probe": "Equation ko 2 se multiply kiya — kya har term (y wala bhi) double hua?",
+  "counterexample": null,
+  "twin": {
+   "question": "Solve: 2x + y = 7, x + 3y = 11",
+   "equations": [
+    "2x + y = 7",
+    "x + 3y = 11"
+   ],
+   "unknowns": [
+    "x",
+    "y"
+   ],
+   "target": [
+    "x",
+    "y"
+   ]
+  },
+  "explanation": "Equation ek balance hai. Multiply karna hai toh dono sides ke har term ko — warna balance bigad jaata hai.",
+  "rule": "Multiply every term on both sides",
+  "teach_back": "x + 2y = 5 ko 3 se multiply: 3x + 2y = 15.",
+  "teach_back_key": "y-term too: 3x + 6y = 15"
+ },
+ {
+  "id": "LIN-FRACTION-ADD",
+  "chapter": "linear",
+  "error_kind": "conceptual",
+  "title": "Adding fractions by adding denominators",
+  "pattern": "x/2 + x/3 = x/5",
+  "description": "Adds fractions by adding numerators and denominators separately.",
+  "why": "Treats fractions like pairs of numbers instead of parts of a whole.",
+  "signals": [
+   "x/2 + x/3 = x/5",
+   "denominators added",
+   "fractions in equation"
+  ],
+  "probe": "1/2 + 1/3 kitna hota hai? Kya 1/5?",
+  "counterexample": {
+   "left": "1/2 + 1/3",
+   "right": "1/5",
+   "vars": {},
+   "prompt": "Aadha + tihaayi, kya sirf 1/5 ho sakta hai? Calculate karo.",
+   "expect": "differ"
+  },
+  "twin": {
+   "question": "Solve: x/2 + x/4 = 6",
+   "equations": [
+    "x/2 + x/4 = 6"
+   ],
+   "unknowns": [
+    "x"
+   ],
+   "target": [
+    "x"
+   ]
+  },
+  "explanation": "Fractions add karne ke liye common denominator lo: x/2 + x/3 = 3x/6 + 2x/6 = 5x/6. Ya poori equation ko LCM 6 se multiply karo.",
+  "rule": "a/b + c/d = (ad + bc)/bd; or multiply the whole equation by the LCM",
+  "teach_back": "y/3 + y/6 = 2y/9.",
+  "teach_back_key": "2y/6 + y/6 = 3y/6 = y/2"
+ },
+ {
+  "id": "GEN-ARITH-SLIP",
+  "chapter": "general",
+  "error_kind": "slip",
+  "title": "Arithmetic slip",
+  "pattern": "7 × 8 = 54",
+  "description": "A plain calculation error (addition, multiplication, sign) in an otherwise correct method.",
+  "why": "Rushing; mental maths without checking.",
+  "signals": [
+   "calculation error",
+   "method correct but number wrong",
+   "simple arithmetic"
+  ],
+  "probe": "Is line ka calculation ek baar dhire se dobara karo.",
+  "counterexample": null,
+  "twin": null,
+  "explanation": "Method bilkul sahi hai, bas ek calculation galat ho gaya. Answer ko original equation mein daal ke check karne ki aadat daalo.",
+  "rule": "Substitute your answer back to catch arithmetic slips",
+  "teach_back": "12 × 3 - 5 = 26.",
+  "teach_back_key": "36 - 5 = 31"
+ },
+ {
+  "id": "GEN-COPY-ERROR",
+  "chapter": "general",
+  "error_kind": "slip",
+  "title": "Copying a number or sign wrongly from the previous line",
+  "pattern": "line k has +6, line k+1 has -6",
+  "description": "A term changes between lines without any operation that would change it.",
+  "why": "Copying error while rewriting the equation.",
+  "signals": [
+   "number changed between lines",
+   "sign flipped while copying",
+   "term disappeared"
+  ],
+  "probe": "Pichli line aur is line ko side-by-side rakho. Kaunsa number badal gaya?",
+  "counterexample": null,
+  "twin": null,
+  "explanation": "Kabhi kabhi galti maths mein nahi, copy karne mein hoti hai. Har nayi line likhte waqt pichli line se match karo.",
+  "rule": "Compare each new line with the previous one term by term",
+  "teach_back": "3x - 7 = 2 ko main agli line mein 3x + 7 = 2 likh deta hoon, chalega?",
+  "teach_back_key": "the -7 must stay -7 unless an operation changes it"
+ },
+ {
+  "id": "GEN-MISREAD",
+  "chapter": "general",
+  "error_kind": "misread",
+  "title": "Copied the question wrongly",
+  "pattern": "question says x^2 - 5x + 6, student starts from x^2 + 5x + 6",
+  "description": "The very first line of working does not match the question.",
+  "why": "Misread or mis-copied the question before starting.",
+  "signals": [
+   "first line differs from question",
+   "wrong equation copied",
+   "misread question"
+  ],
+  "probe": "Question ko apni pehli line se milao. Dono same hain?",
+  "counterexample": null,
+  "twin": null,
+  "explanation": "Tumhara method sahi ho sakta hai, par equation hi alag thi. Shuru karne se pehle question do baar padho.",
+  "rule": "Check line 1 against the question before solving",
+  "teach_back": "Question mein 2x^2 hai par maine x^2 se start kiya, koi farak nahi padega na?",
+  "teach_back_key": "a different equation has different roots"
+ }
+]

@@ -1,0 +1,22 @@
+# Render blueprint for the FastAPI backend (free plan).
+# Secrets are marked sync:false -> you paste them in the Render dashboard; they never live in git.
+services:
+  - type: web
+    name: seekho-ai-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false   # your Vercel URL, e.g. https://seekho-ai.vercel.app

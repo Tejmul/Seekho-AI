@@ -36,10 +36,36 @@ from .llm import LLMUnavailable, get_llm
 from .rag import bank_by_id
 
 IDK = re.compile(r"\b(idk|i don'?t know|dont know|no idea|pata nahi|nahi pata|nhi pata|pta nhi|samajh nahi|samjh nahi|"
-                 r"samajh nhi|samjha nahi|confused|kuch nahi|no clue|help)\b|^\s*\?+\s*$", re.I)
+                 r"samajh nhi|samjha nahi|confused|kuch nahi|no clue|help)\b|^\s*\?+\s*$|"
+                 r"पता\s*नहीं|नहीं\s*पता|समझ\s*नहीं|मदद", re.I)
 ANSWER_BEG = re.compile(r"\b(answer|ans|solution|jawab|uttar)\b.{0,30}\b(bata|batao|de do|dedo|tell|give|show|chahiye)\b|"
                         r"\b(tell|give|show|bata|batao)\b.{0,15}\b(answer|ans|solution|jawab)\b|"
-                        r"just tell|bas bata|seedha bata|direct answer", re.I)
+                        r"just tell|bas bata|seedha bata|direct answer|(उत्तर|जवाब).{0,20}(बता|दे)", re.I)
+
+# ------------------------------------------------------------------ language ---
+# The tutor speaks the language the student picks. "auto" mirrors whatever the student writes in,
+# starting in English until they have written something.
+LANGS = ("en", "hinglish", "hi")
+_DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+_HINGLISH_WORDS = re.compile(
+    r"\b(hai|hain|nahi|nhi|kya|kyu|kyun|kyunki|toh|mujhe|mera|meri|maine|karo|kar|kiya|kiye|liya|diya|ka|ki|ke|ko|"
+    r"tha|thi|aur|bhi|yeh|ye|woh|wo|lagta|lagti|samajh|samjha|bhaiya|haan|accha|acha|kaise|kahan|galat|sahi|"
+    r"batao|bata|hoga|hota|matlab|dono|wala|wali|par|mein|abhi|phir)\b", re.I)
+_ENGLISH_WORDS = re.compile(
+    r"\b(the|is|are|was|i|you|it|because|so|should|not|why|what|how|wrong|right|think|know|this|that|and|of|"
+    r"we|my|me|did|do|does|can|square|squared|minus|plus|times|both|sides|but|when|then|get|got|don't|dont)\b", re.I)
+
+
+def detect_lang(text: str, fallback: str) -> str:
+    """Which language a student message is in. Pure maths ("x = 7") keeps the previous guess."""
+    if _DEVANAGARI.search(text):
+        return "hi"
+    h, e = len(_HINGLISH_WORDS.findall(text)), len(_ENGLISH_WORDS.findall(text))
+    if h > e:
+        return "hinglish"
+    if e > h:
+        return "en"
+    return fallback
 FRUSTRATED = re.compile(r"(bore|boring|too hard|mushkil|irritat|ugh|😭|😡|😤|!!!|hate|nahi ho raha|nhi ho rha)", re.I)
 STEP_REF = re.compile(r"(?:step|line|stp)\s*#?\s*(\d+)|^\s*(\d+)\s*$", re.I)
 
@@ -70,6 +96,9 @@ class Session:
     revealed_step: bool = False
     revealed_answer: bool = False
     twin_truth: Truth | None = None
+    lang: str = "auto"          # what the student picked: auto | en | hinglish | hi
+    auto_lang: str = "en"       # what "auto" currently resolves to
+    last_ui: dict | None = None
     created: float = field(default_factory=time.time)
 
     # convenience
@@ -121,9 +150,42 @@ def leaks(s: Session, text: str) -> bool:
     return any(p.search(text) or p.search(compact) for p in _forbidden(s))
 
 
+def lang_of(s: Session) -> str:
+    return s.auto_lang if s.lang == "auto" else s.lang
+
+
+def in_language(text: str, lang: str) -> bool:
+    """Cheap check that a message is really in `lang` (models drift back to Hinglish, or half-translate)."""
+    hinglish_words = len(_HINGLISH_WORDS.findall(text))
+    if lang == "hi":  # a few English maths words ("square", "step") are fine; whole English phrases are not
+        return bool(_DEVANAGARI.search(text)) and hinglish_words <= 1 and len(_ENGLISH_WORDS.findall(text)) <= 2
+    if lang == "en":
+        return not _DEVANAGARI.search(text) and hinglish_words <= 1
+    return not _DEVANAGARI.search(text)
+
+
+def localise(s: Session, text: str, lang: str, reveal: bool) -> str:
+    """Rewrite an already-checked message into `lang`. Keeps the original if that can't be done safely."""
+    prompt = prompts.LOCALISE_PROMPT.format(language=prompts.LANGUAGE_STYLE[lang], language_name=prompts.LANGUAGE_NAME[lang],
+                                            script_rule=prompts.SCRIPT_RULE[lang], text=text)
+    for _ in range(2):
+        try:
+            out = get_llm().text(prompt, system=prompts.LOCALISE_SYSTEM, temperature=0.2)
+        except LLMUnavailable:
+            return text
+        out = (out or "").replace("$", "")
+        if out and len(out) <= 700 and in_language(out, lang) and (reveal or leaks(s, text) or not leaks(s, out)):
+            return out
+        # One retry, pointing at what was left untranslated.
+        prompt = (prompt + f"\n\nYour previous attempt was not fully in {prompts.LANGUAGE_NAME[lang]}:\n{out}\n"
+                  "Translate every word this time (maths expressions stay as they are).")
+    return text
+
+
 def say(s: Session, instruction: str, template: str, facts: dict | None = None,
         student: str = "", reveal: bool = False) -> str:
-    """LLM writes the message in persona; template is the verified fallback."""
+    """LLM writes the message in persona; template (Hinglish) is the verified fallback."""
+    lang = lang_of(s)
     facts = dict(facts or {})
     facts.setdefault("question", s.question)
     text = ""
@@ -132,8 +194,9 @@ def say(s: Session, instruction: str, template: str, facts: dict | None = None,
             prompts.RENDER_PROMPT.format(
                 instruction=instruction,
                 facts="\n".join(f"- {k}: {v}" for k, v in facts.items()),
-                student=student or "(none)", confusion=round(s.confusion, 1), reveal=str(reveal).lower()),
-            system=prompts.PERSONA, temperature=0.7)
+                student=student or "(none)", confusion=round(s.confusion, 1), reveal=str(reveal).lower(),
+                language=prompts.LANGUAGE_STYLE[lang], language_name=prompts.LANGUAGE_NAME[lang]),
+            system=prompts.persona(lang), temperature=0.7)
     except LLMUnavailable:
         text = ""
     if not text or len(text) > 600 or (not reveal and leaks(s, text)):
@@ -142,6 +205,9 @@ def say(s: Session, instruction: str, template: str, facts: dict | None = None,
         # Even our own templates can leak: a knowledge-base example may coincide with this
         # student's exact question. Fall back to the rule alone.
         text = f"Ek hint: {s.m['rule'].rstrip('.')}. Is rule ko apne step par lagao aur dobara try karo 🙂"
+    # Templates are written in Hinglish, and the model sometimes drifts back to it: fix either case.
+    if not in_language(text, lang):
+        text = localise(s, text, lang, reveal)
     return text
 
 
@@ -240,6 +306,7 @@ def public_state(s: Session) -> dict:
     return {
         "stage": s.stage, "confusion": round(s.confusion, 2), "peak_confusion": round(s.peak_confusion, 2),
         "hint_level": s.hint_level, "scaffolds_used": s.used, "path": s.path, "attempts": s.attempts,
+        "language": {"chosen": s.lang, "speaking": lang_of(s)},
         "diagnosis": {
             "first_wrong_step": None if s.fw is None else s.fw + 1,
             "status": s.diag.get("status"),
@@ -258,16 +325,34 @@ def public_state(s: Session) -> dict:
 
 def _reply(s: Session, text: str, ui: dict, extra: dict | None = None) -> dict:
     s.transcript.append({"role": "tutor", "text": text, "stage": s.stage})
+    s.last_ui = ui
     return {"session_id": s.id, "messages": [{"role": "tutor", "text": text}], "ui": ui,
-            "state": public_state(s), **(extra or {})}
+            "state": public_state(s), "lang": lang_of(s), **(extra or {})}
+
+
+def set_lang(s: Session, lang: str) -> dict:
+    """The student flipped the language toggle: say the current message again in the new language."""
+    before = lang_of(s)
+    if lang in LANGS or lang == "auto":
+        s.lang = lang
+    after = lang_of(s)
+    last = next((t for t in reversed(s.transcript) if t["role"] == "tutor"), None)
+    base = {"session_id": s.id, "ui": s.last_ui, "state": public_state(s), "lang": after}
+    if after == before or last is None or s.last_ui is None:
+        return {**base, "messages": []}
+    text = localise(s, last["text"], after, reveal=False)
+    last["text"] = text
+    return {**base, "messages": [{"role": "tutor", "text": text}], "replace_last": True}
 
 
 # ------------------------------------------------------------------ start ---
 
-def create_session(question: str, chapter: str, steps: list[str], problem: Problem, diag: dict) -> Session:
+def create_session(question: str, chapter: str, steps: list[str], problem: Problem, diag: dict,
+                   lang: str = "auto") -> Session:
     truth = checker.solve_problem(problem)
     s = Session(id=uuid.uuid4().hex[:12], question=question, chapter=chapter, steps=steps,
-                problem=problem, truth=truth, diag=diag, step_states=["unknown"] * len(steps))
+                problem=problem, truth=truth, diag=diag, step_states=["unknown"] * len(steps),
+                lang=lang if lang in LANGS else "auto")
     SESSIONS[s.id] = s
     _gc()
     return s
@@ -316,8 +401,13 @@ def start(s: Session) -> dict:
 
 def handle(s: Session, event: dict) -> dict:
     etype = event.get("type")
+    if etype == "set_lang":
+        return set_lang(s, event.get("lang") or "auto")
+    if event.get("lang") in (*LANGS, "auto"):
+        s.lang = event["lang"]
     text = (event.get("text") or "").strip()
     if text:
+        s.auto_lang = detect_lang(text, s.auto_lang)
         s.transcript.append({"role": "student", "text": text, "stage": s.stage})
     elif etype == "tap_step":
         s.transcript.append({"role": "student", "text": f"[tapped step {event.get('index', -1) + 1}]", "stage": s.stage})

@@ -42,7 +42,7 @@ export default function Landing({ onStart, onExample }: Props) {
   return (
     <main className="landing">
       <section className="hero">
-        <span className="hero-pill"><i /> Class 10 maths tutor · Hinglish</span>
+        <span className="hero-pill"><i /> Class 10 maths tutor · English, Hinglish, हिंदी</span>
         <h1>Find where your maths went wrong.<br /><span className="dim">Then fix it yourself.</span></h1>
         <p className="hero-sub">
           Send a photo of your maths working. Seekho AI checks every line and coaches you to find and fix the mistake yourself, instead of handing you the answer.

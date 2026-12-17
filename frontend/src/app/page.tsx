@@ -7,7 +7,10 @@ import { Camera, Check, Eye, Pencil, Plus } from "@/components/Icons";
 import Landing from "@/components/Landing";
 import Logo, { Mark } from "@/components/Logo";
 import Notebook from "@/components/Notebook";
+import LangPicker from "@/components/LangPicker";
+import ThemeToggle from "@/components/ThemeToggle";
 import { api, compressImage, type Example, type ReadResult, type TurnResponse, type TutorEvent } from "@/lib/api";
+import { strings, useLangChoice, type Lang } from "@/lib/lang";
 import { pretty, prettyEdit, prettyText } from "@/lib/math";
 
 type Phase = "landing" | "home" | "reading" | "confirm" | "tutor";
@@ -49,6 +52,10 @@ export default function Home() {
   // so reading window here can't cause a hydration mismatch.
   const [showBts, setShowBts] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("bts"));
   const fileRef = useRef<HTMLInputElement>(null);
+  const [langChoice, setLangChoice] = useLangChoice();
+  // An explicit choice applies instantly; "auto" follows what the backend detected from the student.
+  const lang: Lang = langChoice !== "auto" ? langChoice : turn?.lang ?? "en";
+  const t = strings(lang);
 
   useEffect(() => { api.examples().then(setExamples).catch(() => setExamples([])); }, []);
   // Chat behaviour: keep the newest message in view. The composer is the last thing on the page,
@@ -97,8 +104,8 @@ export default function Home() {
     try {
       let ready = r;
       if (questionEdited) ready = { ...(await api.readText(r.question, r.steps)), steps: r.steps, question: r.question };
-      const t = await api.start(ready);
-      setRead(ready); setTurn(t); setMsgs(t.messages.map((m) => ({ role: "tutor", text: m.text }))); setPhase("tutor");
+      const first = await api.start(ready, langChoice);
+      setRead(ready); setTurn(first); setMsgs(first.messages.map((m) => ({ role: "tutor", text: m.text }))); setPhase("tutor");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -111,13 +118,25 @@ export default function Home() {
     if (echo) setMsgs((m) => [...m, { role: "student", text: echo }]);
     setBusy(true); setError("");
     try {
-      const t = await api.send(turn.session_id, ev);
-      setTurn(t); setMsgs((m) => [...m, ...t.messages.map((x) => ({ role: "tutor" as const, text: x.text }))]);
+      const r = await api.send(turn.session_id, { lang: langChoice, ...ev });
+      setTurn(r);
+      const incoming = r.messages.map((x) => ({ role: "tutor" as const, text: x.text }));
+      setMsgs((m) => {
+        if (!r.replace_last) return [...m, ...incoming];
+        const at = m.map((x) => x.role).lastIndexOf("tutor");
+        return at < 0 ? [...m, ...incoming] : [...m.slice(0, at), ...incoming, ...m.slice(at + 1)];
+      });
     } catch (e) {
       setError((e as Error).message);
     } finally {
       setBusy(false);
     }
+  }
+
+  // Switching language mid-session: Bhaiya says his current message again in the new language.
+  function changeLang(l: typeof langChoice) {
+    setLangChoice(l);
+    if (phase === "tutor" && turn && !busy) send({ type: "set_lang", lang: l });
   }
 
   const inSession = phase !== "home" && phase !== "landing";
@@ -127,7 +146,7 @@ export default function Home() {
     <Notebook question={read!.question} steps={read!.steps} chapter={read!.chapter}
       states={turn!.ui.step_states} highlight={turn!.ui.highlight} region={turn!.ui.region ?? null}
       tappable={turn!.ui.mode === "locate" && !busy}
-      onTap={(i) => send({ type: "tap_step", index: i }, `Step ${i + 1}?`)} />
+      onTap={(i) => send({ type: "tap_step", index: i }, t.stepEcho(i + 1))} />
   ) : null;
 
   return (
@@ -138,6 +157,8 @@ export default function Home() {
             <Logo />
           </button>
           <nav className="top-actions">
+            <LangPicker value={langChoice} onChange={changeLang} speaking={phase === "tutor" ? turn?.lang : undefined} />
+            <ThemeToggle />
             {phase === "landing" && (
               <>
                 <a className="nav-link" href="#how">How it works</a>
@@ -236,7 +257,7 @@ export default function Home() {
                       // eslint-disable-next-line @next/next/no-img-element
                       ? <img src={intro.url} alt="Photo of my working" />
                       : <span className="mini-copy"><b className="hand">{pretty(intro.title)}</b>{intro.lines.map((l, i) => <span key={i} className="hand">{pretty(l)}</span>)}</span>}
-                    <span className="attach-cap">Where did I go wrong?</span>
+                    <span className="attach-cap">{t.ask}</span>
                   </div>
                 </div>
               )}
@@ -247,7 +268,7 @@ export default function Home() {
 
               {phase === "confirm" && read && (
                 <TutorMsg>
-                  <p className="p">Maine yeh padha. Koi line galat padhi ho toh theek kar do. Apni galtiyan waise hi rehne do, wahi toh dhoondhni hain.</p>
+                  <p className="p">{t.confirm}</p>
                   {read.formalisation_consistent === false && (
                     <div className="notice">I&apos;m not fully sure I understood the question. Please check it before we start.</div>
                   )}
@@ -283,7 +304,7 @@ export default function Home() {
             </div>
 
             {phase === "tutor" && turn && read && (
-              <Dock ui={turn.ui} steps={read.steps} busy={busy} onEvent={send} onRestart={() => restart("home")} />
+              <Dock ui={turn.ui} steps={read.steps} busy={busy} t={t} onEvent={send} onRestart={() => restart("home")} />
             )}
 
           </div>

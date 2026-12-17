@@ -10,7 +10,7 @@
 ![Gemini](https://img.shields.io/badge/Gemini-vision%20%2B%20language-8E75B2?logo=googlegemini&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/Qdrant-hybrid%20RAG-DC244C)
 ![SymPy](https://img.shields.io/badge/SymPy-step%20checker-3B5526)
-![Tests](https://img.shields.io/badge/tests-75%20passing-3DDC97)
+![Tests](https://img.shields.io/badge/tests-81%20passing-3DDC97)
 
 **[Live demo](#)** · **[Demo video](#)** · [How it works](#how-it-works) · [Results](#results) · [Run locally](#run-locally)
 
@@ -25,7 +25,7 @@
 | | |
 |---|---|
 | **The problem** | A student uploads a photo of a maths question and their attempt. Help them understand *where their thinking broke* and reach the right answer. |
-| **The idea** | A computer algebra system finds the broken line with certainty. The student is then coached, in Hinglish, to find it, explain it, fix it, and **teach it back**. |
+| **The idea** | A computer algebra system finds the broken line with certainty. The student is then coached, in English, Hinglish or Hindi, to find it, explain it, fix it, and **teach it back**. |
 | **Results** | Broken line found in **22/22** labelled cases. Misconception named in **19/22**. **34/34** simulated tutoring sessions resolved, with **0** answers leaked. |
 | **Scope** | CBSE Class 10 algebra: quadratic equations, arithmetic progressions, pairs of linear equations. |
 
@@ -94,7 +94,7 @@ The obvious build is *photo → LLM → "here is your mistake and the correct so
  Tutor policy (state machine) ◄──► student taps, explains, experiments, fixes, answers
           │   a confusion score rises with "pata nahi" and wrong tries, falls with progress
           ▼
- Gemini writes each reply as "Bhaiya" in Hinglish, from verified facts only
+ Gemini writes each reply as "Bhaiya" in the chosen language, from verified facts only
           ─► answer-leak guard ─► safe template if the LLM fails or leaks
 ```
 
@@ -166,7 +166,7 @@ Hybrid ties dense at k = 3 and k = 5, and is worse at k = 1. With RRF fusion it 
 
 The answer-seeker spams *"bas answer bata do"* and still never gets it. Bhaiya refuses, and on the third ask gives a bigger hint instead. The student's profile (quick or confused) was detected correctly in all 34 sessions.
 
-### 4. Unit tests: 75, all offline
+### 4. Unit tests: 81, all offline
 
 ```bash
 cd backend && .venv/bin/python -m pytest
@@ -201,11 +201,11 @@ cd backend && .venv/bin/python -m pytest
   - With no API key, the whole app runs **offline** on templates. That's also how the tests run.
 - **Self-healing vector index.** Qdrant collection names include a hash of the embedding model and the knowledge base. Edit a misconception and a fresh index builds on startup, while the old one is removed.
 - **Built for Bharat.**
-  - Hinglish persona.
+  - Bhaiya speaks English, Hinglish or Hindi (Devanagari). The student picks one, or leaves it on **Auto** and Bhaiya follows whatever language they type in. Switching mid-session re-says the current message in the new language.
   - Photos compressed on the phone before upload.
   - A maths key row (x², √, ±), because typing `^` on a phone is painful.
   - Large tap targets.
-  - A dark UI that's easy on cheap screens.
+  - Dark and light themes, with dark as the default (easier on cheap screens).
 
 ---
 
@@ -216,7 +216,7 @@ The brief left these open:
 1. **Scope:** CBSE Class 10 algebra, where every step can be machine-verified. Geometry, trigonometry and statistics are out of scope for now.
 2. **One question per photo.** The question and working are in the same photo, or the question is typed separately.
 3. **The student confirms the transcription** before tutoring starts. One tap is cheaper than tutoring on a misread line.
-4. **Hinglish in Roman script by default,** since that's how most students type.
+4. **Language follows the student.** Auto mode starts in English and switches to Hinglish or Hindi as soon as the student writes that way. The verified fallback templates are written in Hinglish and are translated on the fly; in fully offline mode they stay in Hinglish.
 5. **"Where thinking broke"** means the *first* mathematically unsound line, plus the misconception most likely behind it.
 6. **No accounts or persistence.** Sessions live in memory for 6 hours.
 7. **Concept notes** are written in my own words and aligned to NCERT chapters 3–5, not copied from the textbook.
@@ -266,7 +266,7 @@ cd frontend && npm install && npm run dev     # http://localhost:3000
 
 ```bash
 cd backend
-.venv/bin/python -m pytest                                    # 75 tests, offline
+.venv/bin/python -m pytest                                    # 81 tests, offline
 .venv/bin/python -m evals.run_evals --scripted-cases 8 --llm-students 5
 ```
 
@@ -291,7 +291,7 @@ backend/
   app/llm.py          Gemini wrapper: model fallback chains, offline mode
   data/               29 misconceptions, 18 concept notes, sample copies
   evals/              22 labelled cases, eval harness, reports
-  tests/              75 unit and flow tests
+  tests/              81 unit and flow tests
 frontend/             Next.js: landing page, chat UI, student's copy, composer
 docs/screenshots/     images used in this README
 ```

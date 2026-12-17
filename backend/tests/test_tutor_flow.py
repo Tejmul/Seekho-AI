@@ -15,9 +15,13 @@ def api():
         yield c
 
 
-def start(api, ex_id):
+def _payload(ex_id):
     e = EX[ex_id]
-    r = api.post("/api/session", json={k: e[k] for k in ("question", "chapter", "steps", "problem")})
+    return {k: e[k] for k in ("question", "chapter", "steps", "problem")}
+
+
+def start(api, ex_id):
+    r = api.post("/api/session", json=_payload(ex_id))
     assert r.status_code == 200, r.text
     return r.json()
 
@@ -123,3 +127,31 @@ def test_template_that_contains_the_answer_is_not_sent():
                               "analysis": {"verdicts": [], "correct_answer": "x = 0 or x = 3"}})
     msg = tutor.say(s, "explain", "Toh x = 0 ya x = 3 hai.")
     assert not tutor.leaks(s, msg) and "x = 0" not in msg
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("mujhe lagta hai square galat kiya", "hinglish"),
+    ("I think the square is wrong", "en"),
+    ("मुझे लगता है square गलत है", "hi"),
+    ("x = 7", "en"),  # pure maths keeps the previous guess
+])
+def test_detects_the_students_language(text, expected):
+    from app import tutor
+    assert tutor.detect_lang(text, "en") == expected
+
+
+def test_language_choice_is_reported_and_auto_follows_the_student(api):
+    r = api.post("/api/session", json={**_payload("quad-square-sum"), "lang": "hi"}).json()
+    assert r["lang"] == "hi" and r["state"]["language"] == {"chosen": "hi", "speaking": "hi"}
+    r = send(api, r["session_id"], type="message", text="pata nahi yaar kya karu", lang="auto")
+    assert r["lang"] == "hinglish"
+
+
+def test_language_toggle_mid_session(api):
+    r = api.post("/api/session", json={**_payload("quad-square-sum"), "lang": "en"}).json()
+    sid = r["session_id"]
+    same = send(api, sid, type="set_lang", lang="en")
+    assert same["messages"] == [] and same["ui"]["mode"] == r["ui"]["mode"]
+    flipped = send(api, sid, type="set_lang", lang="hinglish")
+    assert flipped["lang"] == "hinglish" and flipped.get("replace_last") is True
+    assert flipped["ui"]["mode"] == r["ui"]["mode"]

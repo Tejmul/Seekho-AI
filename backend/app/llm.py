@@ -85,8 +85,8 @@ class LLM:
         text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
         return schema.model_validate(json.loads(text))
 
-    def text(self, prompt: str, *, system: str | None = None, temperature: float = 0.6) -> str:
-        resp = self._generate([prompt], system=system, schema=None, temperature=temperature, tier="fast",
+    def text(self, prompt: str, *, system: str | None = None, temperature: float = 0.6, tier: str = "fast") -> str:
+        resp = self._generate([prompt], system=system, schema=None, temperature=temperature, tier=tier,
                               timeout_s=12.0, budget_s=20.0)
         return (resp.text or "").strip()
 

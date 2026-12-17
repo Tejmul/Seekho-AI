@@ -60,11 +60,15 @@ export interface TurnResponse {
   session_id: string;
   messages: { role: "tutor"; text: string }[];
   ui: UI;
+  /** The language Bhaiya is speaking now (resolved from "auto" if needed). */
+  lang?: "en" | "hinglish" | "hi";
+  /** Set when the student switched language: the new message replaces the last one. */
+  replace_last?: boolean;
   state: TutorState;
   plug_result?: PlugResult;
 }
 
-export interface TutorEvent { type: string; text?: string; index?: number; values?: Record<string, number> }
+export interface TutorEvent { type: string; text?: string; index?: number; values?: Record<string, number>; lang?: string }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -94,8 +98,8 @@ export const api = {
     return call<ReadResult>("/api/read", { method: "POST", body: fd });
   },
   readText: (question: string, steps: string[]) => call<ReadResult>("/api/read_text", json({ question, steps })),
-  start: (r: ReadResult) =>
-    call<TurnResponse>("/api/session", json({ question: r.question, chapter: r.chapter, steps: r.steps, problem: r.problem })),
+  start: (r: ReadResult, lang: string) =>
+    call<TurnResponse>("/api/session", json({ question: r.question, chapter: r.chapter, steps: r.steps, problem: r.problem, lang })),
   send: (sid: string, ev: TutorEvent) => call<TurnResponse>(`/api/session/${sid}/event`, json(ev)),
 };
 

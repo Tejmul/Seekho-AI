@@ -16,9 +16,16 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0E0E10" };
 
+// Applies the saved theme before the first paint, so a light-mode user never sees a dark flash.
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${hand.variable} ${mono.variable}`}>
+    <html lang="en" data-theme="dark" suppressHydrationWarning
+      className={`${display.variable} ${body.variable} ${hand.variable} ${mono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body>{children}</body>
     </html>
   );

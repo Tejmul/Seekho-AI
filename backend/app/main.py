@@ -25,7 +25,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Galti Kahan Hui? — maths mistake tutor", lifespan=lifespan)
-app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_origin_regex=r"https://.*\.vercel\.app",
+app.add_middleware(CORSMiddleware, allow_origins=config.CORS_ORIGINS, allow_origin_regex=r"https://.*\.vercel\.app|http://(localhost|127\.0\.0\.1)(:\d+)?",
                    allow_methods=["*"], allow_headers=["*"])
 
 MAX_IMAGE_BYTES = 8 * 1024 * 1024

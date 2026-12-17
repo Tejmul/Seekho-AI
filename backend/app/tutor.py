@@ -764,15 +764,17 @@ def _finish(s: Session, text: str, mastered: bool) -> dict:
     s.stage = "done"
     s.revealed_answer = True
     s.step_states = ["ok" if st != "wrong" else "wrong" for st in s.step_states]
+    end = " This is the LAST message of the session: do not ask any question or set a new task."
     if mastered:
+        template = f"Arre wah, tumne mujhe sikha diya! 🙏 Yaad rakhna: {s.m['rule'].rstrip('.')}."
         msg = say(s, "The student correctly taught you. Thank them as their 'student', then summarise the one rule "
-                     "to remember in a single line.",
-                  f"Arre wah, tumne mujhe sikha diya! 🙏 Yaad rakhna: {s.m['rule'].rstrip('.')}.",
-                  {"rule": s.m["rule"]}, student=text, reveal=True)
+                     "to remember in a single line." + end, template, {"rule": s.m["rule"]}, student=text, reveal=True)
     else:
+        template = f"Asli baat yeh hai: {s.m['teach_back_key']}. Yaad rakhna: {s.m['rule'].rstrip('.')}."
         msg = say(s, "Wrap up kindly: explain the correct idea behind the claim in one or two lines, and the rule "
-                     "to remember.", f"Asli baat yeh hai: {s.m['teach_back_key']}. Yaad rakhna: {s.m['rule'].rstrip('.')}.",
-                  {"key": s.m["teach_back_key"], "rule": s.m["rule"]}, student=text, reveal=True)
+                     "to remember." + end, template, {"key": s.m["teach_back_key"], "rule": s.m["rule"]}, student=text, reveal=True)
+    if "?" in msg:  # the session is over; a dangling question has nowhere to be answered
+        msg = template
     return _reply(s, msg, _ui(s, "done", summary=summary(s, mastered)))
 
 

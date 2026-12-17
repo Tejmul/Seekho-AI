@@ -1,6 +1,5 @@
 "use client";
 
-import { useId } from "react";
 import type { StepState } from "@/lib/api";
 import { pretty } from "@/lib/math";
 import { Tap } from "./Icons";
@@ -34,19 +33,12 @@ function Cross() {
   );
 }
 
-/** A loose, hand-drawn loop around the broken line, in the brand gradient. */
+/** A loose, hand-drawn loop around the broken line. */
 function PenCircle() {
-  const id = useId();
   return (
     <svg className="circle" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#FF4FB0" />
-          <stop offset="1" stopColor="#9D3BFF" />
-        </linearGradient>
-      </defs>
       <path d="M8 22 C 6 8, 40 3, 70 5 C 96 7, 99 22, 88 31 C 74 40, 24 39, 9 30 C 2 25, 6 17, 14 12"
-        stroke={`url(#${id})`} strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
+        stroke="var(--pink)" strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

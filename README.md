@@ -1,6 +1,6 @@
 <div align="center">
 
-# Seekho AI · Galti kahan hui?
+# Seekho AI
 
 **An AI maths tutor that doesn't give Class 10 students the answer.<br/>It helps them find the exact line where their thinking broke, and fix it themselves.**
 
@@ -14,7 +14,7 @@
 
 **[Live demo](#)** · **[Demo video](#)** · [How it works](#how-it-works) · [Results](#results) · [Run locally](#run-locally)
 
-<img src="docs/screenshots/desktop-tutor.jpg" alt="Tutor screen: chat with Bhaiya on the left, the student's copy with the broken line circled on the right" width="900" />
+<img src="docs/screenshots/desktop-landing.jpg" alt="Seekho AI landing page" width="900" />
 
 </div>
 
@@ -31,12 +31,14 @@
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/mobile-home.jpg" width="200" /><br/><sub>Send a photo of your copy</sub></td>
+    <td align="center"><img src="docs/screenshots/mobile-landing.jpg" width="200" /><br/><sub>Landing page</sub></td>
     <td align="center"><img src="docs/screenshots/mobile-locate.jpg" width="200" /><br/><sub>Find the line that broke</sub></td>
     <td align="center"><img src="docs/screenshots/mobile-teach-back.jpg" width="200" /><br/><sub>Roles flip: correct Bhaiya</sub></td>
     <td align="center"><img src="docs/screenshots/mobile-summary.jpg" width="200" /><br/><sub>What went wrong, and the rule</sub></td>
   </tr>
 </table>
+
+<div align="center"><img src="docs/screenshots/desktop-tutor.jpg" alt="Tutor screen: chat with Bhaiya on the left, the student's copy with the broken line circled on the right" width="900" /><br/><sub>A tutoring session, with the behind-the-scenes panel open</sub></div>
 
 ---
 
@@ -290,7 +292,7 @@ backend/
   data/               29 misconceptions, 18 concept notes, sample copies
   evals/              22 labelled cases, eval harness, reports
   tests/              75 unit and flow tests
-frontend/             Next.js chat UI: conversation, student's copy, composer
+frontend/             Next.js: landing page, chat UI, student's copy, composer
 docs/screenshots/     images used in this README
 ```
 

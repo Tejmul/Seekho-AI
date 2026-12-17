@@ -3,22 +3,21 @@
 import { useEffect, useRef, useState } from "react";
 import BehindScenes from "@/components/BehindScenes";
 import Dock from "@/components/Dock";
-import { Camera, Check, Eye, Pencil, Plus, Search, Swap } from "@/components/Icons";
+import { Camera, Check, Eye, Pencil, Plus } from "@/components/Icons";
+import Landing from "@/components/Landing";
 import Logo, { Mark } from "@/components/Logo";
 import Notebook from "@/components/Notebook";
 import { api, compressImage, type Example, type ReadResult, type TurnResponse, type TutorEvent } from "@/lib/api";
 import { pretty, prettyEdit, prettyText } from "@/lib/math";
 
-type Phase = "home" | "reading" | "confirm" | "tutor";
+type Phase = "landing" | "home" | "reading" | "confirm" | "tutor";
 interface Msg { role: "tutor" | "student"; text: string }
 type Intro = { kind: "photo"; url: string } | { kind: "text"; title: string; lines: string[] } | null;
-
-const CHAPTER: Record<string, string> = { quadratics: "Quadratic equations", ap: "Arithmetic progressions", linear: "Linear equations" };
 
 function TutorMsg({ children }: { children: React.ReactNode }) {
   return (
     <div className="msg tutor">
-      <span className="avatar" aria-hidden><Mark size={18} /></span>
+      <span className="avatar" aria-hidden><Mark size={16} /></span>
       <div className="bubble"><span className="who">Bhaiya</span>{children}</div>
     </div>
   );
@@ -27,14 +26,14 @@ function TutorMsg({ children }: { children: React.ReactNode }) {
 function Typing({ label }: { label: string }) {
   return (
     <div className="msg tutor typing-row" aria-label={label}>
-      <span className="avatar" aria-hidden><Mark size={18} /></span>
+      <span className="avatar" aria-hidden><Mark size={16} /></span>
       <div className="bubble typing"><span /><span /><span /><em>{label}</em></div>
     </div>
   );
 }
 
 export default function Home() {
-  const [phase, setPhase] = useState<Phase>("home");
+  const [phase, setPhase] = useState<Phase>("landing");
   const [examples, setExamples] = useState<Example[]>([]);
   const [question, setQuestion] = useState("");
   const [typed, setTyped] = useState(false);
@@ -55,13 +54,13 @@ export default function Home() {
   // Chat behaviour: keep the newest message in view. The composer is the last thing on the page,
   // so scrolling to the very bottom never hides a message behind it.
   useEffect(() => {
-    if (phase === "home") return;
+    if (phase === "home" || phase === "landing") return;
     requestAnimationFrame(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }));
   }, [msgs, busy, phase]);
 
-  const restart = () => {
+  const restart = (to: Phase = "home") => {
     if (intro?.kind === "photo") URL.revokeObjectURL(intro.url);
-    setPhase("home"); setRead(null); setTurn(null); setMsgs([]); setError(""); setQuestion(""); setTypedSteps("");
+    setPhase(to); setRead(null); setTurn(null); setMsgs([]); setError(""); setQuestion(""); setTypedSteps("");
     setQuestionEdited(false); setIntro(null); setTyped(false);
     window.scrollTo({ top: 0 });
   };
@@ -121,7 +120,7 @@ export default function Home() {
     }
   }
 
-  const inSession = phase !== "home";
+  const inSession = phase !== "home" && phase !== "landing";
   const hasSide = phase === "tutor" && !!turn && !!read;
   // The student's marked-up copy: a side panel on desktop, pinned inside the chat on phones.
   const copyEl = hasSide ? (
@@ -135,32 +134,40 @@ export default function Home() {
     <div className="app">
       <header className="topbar">
         <div className="topbar-inner">
-          <button className="brand" onClick={restart} aria-label="Seekho AI home">
+          <button className="brand" onClick={() => restart("landing")} aria-label="Seekho AI home">
             <Logo />
           </button>
           <nav className="top-actions">
+            {phase === "landing" && (
+              <>
+                <a className="nav-link" href="#how">How it works</a>
+                <a className="nav-link" href="#why">Why it&apos;s different</a>
+                <button className="chip-btn solid" onClick={() => restart("home")}>Try it now</button>
+              </>
+            )}
             {phase === "tutor" && (
               <button className={`chip-btn${showBts ? " on" : ""}`} onClick={() => setShowBts((v) => !v)} aria-pressed={showBts}>
                 <Eye /> <span className="hide-sm">Behind the scenes</span>
               </button>
             )}
             {inSession && (
-              <button className="chip-btn solid" onClick={restart}><Plus /> <span className="hide-sm">New question</span></button>
+              <button className="chip-btn solid" onClick={() => restart("home")}><Plus /> <span className="hide-sm">New question</span></button>
             )}
           </nav>
         </div>
       </header>
 
-      {/* ------------------------------------------------------------ empty state */}
+      {phase === "landing" && (
+        <Landing onStart={() => restart("home")}
+          onExample={() => { const ex = examples.find((e) => e.id === "quad-square-sum") ?? examples[0]; if (ex) pickSample(ex); else restart("home"); }} />
+      )}
+
+      {/* ------------------------------------------------------------ start screen */}
       {phase === "home" && (
         <main className="home">
           <div className="welcome">
-            <div className="orb" aria-hidden><Mark size={40} /></div>
-            <p className="kicker">Class 10 maths · Hinglish tutor</p>
-            <h1>Answer nahi milega.<br /><span className="grad-text">Galti zaroor milegi.</span></h1>
-            <p className="lede">
-              Send a photo of your working. I check every line, then help you find where your thinking slipped, so you fix it yourself.
-            </p>
+            <h1>Send your maths working</h1>
+            <p className="lede">A photo of your copy works best. Every line gets checked, and you find the mistake yourself.</p>
           </div>
 
           <div className="composer home-composer">
@@ -170,8 +177,8 @@ export default function Home() {
                 <input className="bare-input" value={question} onChange={(e) => setQuestion(e.target.value)}
                   placeholder="Type the question (optional)" aria-label="Question (optional)" />
                 <div className="composer-actions">
-                  <button className="btn" onClick={() => fileRef.current?.click()}><Camera size={20} /> Upload photo of your copy</button>
-                  <button className="btn ghost" onClick={() => setTyped(true)}><Pencil size={18} /> Type it instead</button>
+                  <button className="btn" onClick={() => fileRef.current?.click()}><Camera size={18} /> Upload photo</button>
+                  <button className="btn ghost" onClick={() => setTyped(true)}><Pencil size={16} /> Type working instead</button>
                   <input ref={fileRef} type="file" accept="image/*" capture="environment" hidden
                     onChange={(e) => { const f = e.target.files?.[0]; if (f) onPhoto(f); e.target.value = ""; }} />
                 </div>
@@ -196,25 +203,15 @@ export default function Home() {
           </div>
 
           {examples.length > 0 && (
-            <section className="suggest" aria-labelledby="try">
-              <p className="eyebrow" id="try">No copy handy? Try a student&apos;s</p>
+            <div className="examples">
+              <span className="examples-label">Try an example</span>
               <div className="samples">
                 {examples.map((ex) => (
-                  <button key={ex.id} className="sample" onClick={() => pickSample(ex)}>
-                    <span className="sample-tag">{CHAPTER[ex.chapter || ""] || "Algebra"}</span>
-                    <span className="hand">{pretty(ex.question)}</span>
-                    <small>{pretty(ex.label.split(" — ").pop() || ex.label)}</small>
-                  </button>
+                  <button key={ex.id} className="sample" onClick={() => pickSample(ex)}>{pretty(ex.question.replace(/^Solve:\s*/i, ""))}</button>
                 ))}
               </div>
-            </section>
+            </div>
           )}
-
-          <ul className="pillars">
-            <li><span className="pi"><Check /></span><b>Every line checked</b><small>by a maths engine, not a guess</small></li>
-            <li><span className="pi"><Search /></span><b>You find the slip</b><small>hints only when you need them</small></li>
-            <li><span className="pi"><Swap /></span><b>Then teach it back</b><small>so it sticks for the exam</small></li>
-          </ul>
 
           <footer className="disclaimer">Prototype built for Seekho&apos;s AI Intern assignment. Not an official Seekho product.</footer>
         </main>
@@ -272,7 +269,7 @@ export default function Home() {
                   </div>
                   <div className="btn-row">
                     <button className="btn" disabled={busy} onClick={() => begin(read)}>{busy ? "Checking every line…" : "Yes, that's my working"}</button>
-                    <button className="btn ghost" onClick={restart}>Start over</button>
+                    <button className="btn ghost" onClick={() => restart("home")}>Start over</button>
                   </div>
                 </TutorMsg>
               )}
@@ -286,7 +283,7 @@ export default function Home() {
             </div>
 
             {phase === "tutor" && turn && read && (
-              <Dock ui={turn.ui} steps={read.steps} busy={busy} onEvent={send} onRestart={restart} />
+              <Dock ui={turn.ui} steps={read.steps} busy={busy} onEvent={send} onRestart={() => restart("home")} />
             )}
 
           </div>

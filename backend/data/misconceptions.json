@@ -87,7 +87,7 @@
   "title": "Wrong sign when reading roots from factors",
   "pattern": "(x-a)(x-b)=0 => x = -a, -b",
   "description": "Correctly factorises but reads the roots with the wrong sign, e.g. (x-2)(x-3)=0 gives x = -2, -3.",
-  "why": "Copies the number inside the bracket along with its sign instead of solving x - 2 = 0.",
+  "why": "Copies the number inside the bracket, sign and all, instead of setting the bracket equal to 0 and solving it.",
   "signals": [
    "(x-2)(x-3) = 0 then x = -2, -3",
    "roots have opposite sign",
@@ -107,10 +107,14 @@
     "x"
    ]
   },
-  "explanation": "(x-2) = 0 tab hota hai jab x = 2. Bracket ke andar ka sign ulta ho jaata hai jab hum x nikaalte hain.",
+  "explanation": "(x - 4) = 0 tab hota hai jab x = 4, kyunki 4 - 4 = 0. Bracket ka number bahar aate waqt sign badal leta hai.",
   "rule": "(x - a) = 0 means x = +a. Always substitute your roots back to check.",
   "teach_back": "(x-5)(x+2) = 0 ke roots -5 aur 2 hain. Theek?",
-  "teach_back_key": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip"
+  "teach_back_key": "x-5=0 gives x=5 and x+2=0 gives x=-2; signs flip",
+  "choice": {
+   "wrong": "x − 4 = 0 means x = −4",
+   "right": "x − 4 = 0 means x = 4"
+  }
  },
  {
   "id": "Q-SQRT-PLUSMINUS",

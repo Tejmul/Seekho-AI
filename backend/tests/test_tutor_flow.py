@@ -373,7 +373,7 @@ def test_two_squares_example_speaks_about_the_students_own_bracket(api):
 
 def test_hidden_examples_stay_off_the_home_screen(api):
     ids = [e["id"] for e in api.get("/api/examples").json()]
-    assert ids[:2] == ["demo-speed", "demo-concept"] and "quad-square-sum" not in ids and "quad-two-squares" not in ids
+    assert ids[0] == "demo-speed" and not {"demo-concept", "quad-square-sum", "quad-two-squares"} & set(ids)
 
 
 def test_demo_quick_student_slips_on_the_signs(api):
@@ -412,3 +412,25 @@ def test_demo_concept_student_tests_their_own_answer_on_their_own_line(api):
     assert r["ui"]["mode"] == "final"
     r = send(api, sid, type="submit_final", text="x = 1 or x = -5")
     assert r["ui"]["mode"] == "teach_back"
+
+
+def test_same_working_two_streams_by_behaviour(api):
+    """Tejmul and Pukal hand in the SAME working (x = 5, -1). What they do decides the stream."""
+    r = api.post("/api/session", json={**_payload("demo-speed"), "name": "Pukal"}).json()
+    sid = r["session_id"]
+    r = send(api, sid, type="tap_step", index=0)          # wrong line
+    for _ in range(10):
+        if r["ui"]["mode"] in ("final", "teach_back"):
+            break
+        if r["ui"]["mode"] == "plug":
+            r = send(api, sid, type="plug", values=r["ui"]["widget"]["vars"])
+        elif r["ui"]["mode"] == "choice":
+            r = send(api, sid, type="choose", option=r["ui"]["options"][0]["id"])
+        else:
+            r = send(api, sid, type="message", text="pata nahi")
+    assert r["state"]["track"] == "concept"
+    if r["ui"]["mode"] == "final":
+        r = send(api, sid, type="submit_final", text="x = -5 or x = 1")
+    r = send(api, sid, type="message", text="pata nahi")
+    rep = r["ui"]["summary"]["report"]
+    assert rep["coach"]["type"] == "concept" and rep["coach"]["headline"].startswith("Pukal, your arithmetic is fine")

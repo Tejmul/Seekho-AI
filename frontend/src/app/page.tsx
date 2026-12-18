@@ -202,7 +202,7 @@ export default function Home() {
 
       {phase === "landing" && (
         <Landing onStart={() => restart("home")}
-          onExample={() => { const ex = examples.find((e) => e.id === "demo-concept") ?? examples[0]; if (ex) pickSample(ex); else restart("home"); }} />
+          onExample={() => { const ex = examples.find((e) => e.id === "demo-speed") ?? examples[0]; if (ex) pickSample(ex); else restart("home"); }} />
       )}
 
       {/* ------------------------------------------------------------ start screen */}
@@ -239,7 +239,7 @@ export default function Home() {
                 <div className="field">
                   <label htmlFor="ts">Your working, one step per line</label>
                   <textarea id="ts" className="textarea handin" rows={4} value={typedSteps} onChange={(e) => setTypedSteps(e.target.value)}
-                    placeholder={"x^2 + 4x - 5 = 0\nx(x + 4) = 5\nx = 5 or x + 4 = 5"} />
+                    placeholder={"x^2 + 4x - 5 = 0\n(x + 5)(x - 1) = 0\nx = 5, -1"} />
                 </div>
                 <div className="composer-actions">
                   <button className="btn" onClick={onTyped}><Check size={18} /> Check my working</button>

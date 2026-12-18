@@ -10,7 +10,7 @@
 ![Gemini](https://img.shields.io/badge/Gemini-vision%20%2B%20language-8E75B2?logo=googlegemini&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/Qdrant-hybrid%20RAG-DC244C)
 ![SymPy](https://img.shields.io/badge/SymPy-step%20checker-3B5526)
-![Tests](https://img.shields.io/badge/tests-104%20passing-3DDC97)
+![Tests](https://img.shields.io/badge/tests-105%20passing-3DDC97)
 
 **[Live demo](#)** · **[Demo video](#)** · [Approach](#1-how-i-approached-the-problem) · [Test cases](#4-test-cases-i-tried) · [Where it fails](#5-where-it-still-fails) · [What's next](#6-what-id-do-next)
 
@@ -30,7 +30,7 @@
 | **The brief** | A student uploads a photo of a maths question and their attempt. Help them understand *where their thinking broke* and reach the correct answer. |
 | **My approach** | A maths engine (SymPy) finds the first line that is mathematically wrong, with certainty. A tutor called "Bhaiya" then coaches the student to find that line, explain it, test it, fix it, and finally **teach it back**. Bhaiya speaks English, Hinglish or Hindi. |
 | **Two streams** | A student who *knows the idea but rushed* and a student with a *real concept gap* are different problems, so they take different paths: a **speed track** (find → fix → finish → teach back) and a **concept track** (find → explain → understand with pictures and experiments → fix → finish → teach back). Each ends in a personal report and a learning profile that builds up over sessions. |
-| **Results** | The broken line was found in **22/22** test solutions, and the misconception was named correctly in **19/22**. **34/34** simulated tutoring sessions ended with the right answer, and **0** leaked it early. All 104 automated tests pass. |
+| **Results** | The broken line was found in **22/22** test solutions, and the misconception was named correctly in **19/22**. **34/34** simulated tutoring sessions ended with the right answer, and **0** leaked it early. All 105 automated tests pass. |
 | **Scope** | CBSE Class 10 algebra: quadratic equations, arithmetic progressions, pairs of linear equations. |
 
 <table>
@@ -153,11 +153,11 @@ The obvious build is **photo → LLM → "here is your mistake and the correct s
 
 | | Speed track: *"knows it, rushed"* | Concept track: *"the rule in their head is wrong"* |
 |---|---|---|
-| **Example** (same question: `x² + 4x − 5 = 0`, roots 1 and −5) | Tejmul factorises correctly to `(x + 5)(x − 1) = 0`, then rushes: `x = 5, −1` | Pukal writes `x(x + 4) = 5`, then `x = 5 or x + 4 = 5`: "each factor = the number" when the product isn't 0 |
-| **How the track is chosen** | The mistake is a slip, or the student finds the line and explains it at once with no help | The student can't explain the line, or needs help to find it |
+| **Example** (the **same** working for both: `x² + 4x − 5 = 0` → `(x + 5)(x − 1) = 0` → `x = 5, −1`; the right answer is x = 1 or −5) | Tejmul taps line 5 at once and says *"I forgot to flip the signs"* | Pukal can't find the line, says "pata nahi", wants to give up, and repeats `x = 5, −1` |
+| **How the track is chosen** | By behaviour, not by the mistake: the student finds the line and explains it at once, with no help | The student can't find or explain the line, or needs real help (hints, experiment, "which is true?") |
 | **Path** | Find → Fix → Finish → Teach back → Report | Find → Explain → **Understand** (step-chain picture, area model, number experiment, "which rule is true?", easier twin question) → Fix → Finish → Teach back → Report |
 | **Tone** | Quick, no lectures | Patient: names their progress, makes each next step smaller |
-| **Report verdict** | *"Tejmul, you know quadratic equations. This was a speed slip, not a concept gap."* Advice: think each step through, slow down on the last lines, substitute back. | *"Pukal, your arithmetic is fine. The gap is a concept: using the zero-product rule when the product is not zero."* Advice: learn the rule, test it with numbers, do the practice set in order. |
+| **Report verdict** | *"Tejmul, you know quadratic equations. This was a speed slip, not a concept gap."* Advice: think each step through, slow down on the last lines, substitute back. | *"Pukal, your arithmetic is fine. The gap is a concept: wrong sign when reading roots from factors."* Advice: learn the rule, test it with numbers, do the practice set in order. |
 
 A **path bar** above the answer box shows which track the student is on and where they are in it, and it updates if the student moves track.
 
@@ -167,7 +167,7 @@ When the problem is solved, Bhaiya says *"✅ Problem solved, Pukal! Your report
 
 1. **Summary:** the verdict (a speed slip or a concept gap), the correct answer, which line broke and who found it, help used, answers right.
 2. **Your working:** every line, the first broken line marked, the student's own fix right under it, later lines marked "carried forward".
-3. **What went wrong:** the rule they used next to the true rule, in their own numbers (*"If A × B = 5, then A = 5 or B = 5"* vs *"Only when A × B = 0…"*). Then a plain explanation written for their exact lines: *what happened*, *why it's wrong*, *remember*.
+3. **What went wrong:** the rule they used next to the true rule, where the knowledge base has it, in the student's own numbers. Then a plain explanation written for their exact lines: *what happened*, *why it's wrong* (with a number check computed by SymPy, never by the model), *remember*.
 4. **How the session went:** every answer, marked right, partly right, not yet, or asked for help.
 5. **Skills:** finding your own mistake, explaining it, the rule, finishing and checking. Each is rated *strong*, *developing* or *weak*, with the evidence.
 6. **What to do next:** steps for this student, a practice set (the same idea with easier numbers, the closest related traps, the original question to redo tomorrow) and the NCERT chapter link.
@@ -181,10 +181,10 @@ While the tutor works, a step-by-step loader says what's happening (*"Reading yo
 
 ### 3.5 How Bhaiya adapts to different students
 
-**The two students in the demo video** both solve `x² + 4x − 5 = 0` (answer: x = 1 or x = −5):
+**The two students in the demo video** hand in the **same** working for `x² + 4x − 5 = 0`: they factorise correctly to `(x + 5)(x − 1) = 0`, then write `x = 5, −1` (the signs are flipped; the answer is x = 1 or x = −5). Only their behaviour differs:
 
-- **Gets it quickly (Tejmul).** Factorises correctly to `(x + 5)(x − 1) = 0`, then writes `x = 5, −1`. Taps line 5 first try, explains the sign flip, writes `x = −5 or x = 1`, teaches back. **About 4 turns, no hints, "Found it yourself".**
-- **Stays confused (Pukal).** Writes `x(x + 4) = 5`, then `x = 5 or x + 4 = 5`. Taps the last line → it only carried the error, so the suspect lines are circled → says "pata nahi" → line 4 is shown → says *"chhodo yaar"* → picks the *wrong* rule in "Which is true?" (*"If A × B = 5, then A = 5 or B = 5"*) → puts his own x = 5 into his own line: `x(x + 4)` comes to **45, not 5** → writes the same line again → easier twin `x(x − 1) = 2` → rewrites as `(x + 5)(x − 1) = 0` → both roots → teaches back. **Several kinds of help; the answer is never handed over.**
+- **Gets it quickly (Tejmul).** Taps line 5 first try, explains *"I forgot to flip the signs: x + 5 = 0 gives x = −5"*, writes `x = −5 or x = 1`, teaches back. Speed track. **About 4 turns, no hints, "Found it yourself".** Report: *"Tejmul, you know quadratic equations. This was a speed slip, not a concept gap."*
+- **Stays confused (Pukal).** Taps the wrong line → line 2 is correct, so the suspect lines are circled → says "pata nahi" → line 5 is shown → "pata nahi" again → puts his own x = 5 back into the question: **40, not 0** → writes `x = 5, −1` again → "Which is true?" *x − 4 = 0 means x = −4* or *x = 4* → picks the true one → writes `x = −5 or x = 1` → teaches back. Concept track. **Several kinds of help; the answer is never handed over.** Report: *"Pukal, your arithmetic is fine. The gap is a concept: wrong sign when reading roots from factors."*
 
 **Other kinds of students:**
 
@@ -193,7 +193,7 @@ While the tutor works, a step-by-step loader says what's happening (*"Reading yo
 | Insists they're right | *"my steps are all correct"* | Doesn't argue. Asks them to put their answer back into the question; when the sides don't match, they find the step themselves. | Evidence they produce changes minds. Being told doesn't. |
 | Asks why | *"why isn't (x+2)² just x² + 4?"* | Answers in 2–3 lines, then returns to the same task. While they're still searching, he gives a *method*, not the location. | Curiosity isn't confusion: no penalty, no hint used up. |
 | Gives up | *"I give up"*, *"chhodo, nahi hoga"*, *"मैं हार मान गया"* | One warm line naming what they've already achieved, then the smallest possible next step. | Lowers the effort needed to keep going, without giving the answer. |
-| Repeats the same mistake | writes `x = 5 or x + 4 = 5` again | Recognises the same line, even rearranged, and puts the two rules side by side instead of repeating the hint. | The same hint twice won't move a belief. |
+| Repeats the same mistake | writes `x = 5, −1` again | Recognises the same line, even rearranged, and puts the two rules side by side instead of repeating the hint. | The same hint twice won't move a belief. |
 | Is right but unsure | *"maybe the middle term is missing?"* | *"Not maybe. You're right, trust it."* | Students who doubt correct reasoning abandon it in the exam. |
 | Begs for the answer | *"bas answer bata do"* | Refuses kindly. On the third ask, gives a bigger hint instead. | Being handed the answer doesn't teach the rule. |
 | Gets lost mid-task | *"which line do I fix?"*, *"i mean the main problem"* | Replies in context: names the question, quotes the exact line to work on, and restates the task. A sentence typed in a maths box is never counted as a wrong attempt, and every stage, even the tap-only ones, has a "Type a question" box. | Being lost isn't being wrong. A canned "I didn't understand" makes a student give up. |
@@ -265,7 +265,7 @@ Each of the labelled cases was tutored from start to finish by simulated student
 
 The answer-seeker spams *"bas answer bata do"* and still never gets it. The student's profile (quick or needed support) was detected correctly in all 34 sessions. These sessions were run before the "other kinds of students" in 3.3 were added; those cases are covered by the flow tests below and were checked by hand against live Gemini.
 
-### 4.4 Automated tests: 104, all offline
+### 4.4 Automated tests: 105, all offline
 
 | Area | What is tested |
 |---|---|
@@ -378,7 +378,7 @@ cd frontend && npm install && npm run dev     # http://localhost:3000
 
 ```bash
 cd backend
-.venv/bin/python -m pytest                                    # 104 tests, offline
+.venv/bin/python -m pytest                                    # 105 tests, offline
 .venv/bin/python -m evals.run_evals --scripted-cases 8 --llm-students 5
 ```
 
@@ -399,7 +399,7 @@ backend/
   app/llm.py          Gemini wrapper: model fallback chains, offline mode
   data/               29 misconceptions, 18 concept notes, sample copies
   evals/              22 labelled cases, evaluation harness, reports
-  tests/              104 unit and flow tests
+  tests/              105 unit and flow tests
 frontend/             Next.js: landing page, chat, the student's copy, answer box
 docs/screenshots/     images used in this README
 ```

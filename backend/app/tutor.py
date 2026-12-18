@@ -429,7 +429,11 @@ def _ui(s: Session, mode: str, **extra) -> dict:
 def _kind_seen(s: Session) -> str:
     """The kind of mistake as the evidence shows it: a 'conceptual' diagnosis that the student found and
     explained at once was really a slip."""
-    return "slip" if s.kind != "misread" and track(s) == "speed" else s.kind
+    if s.kind == "misread":
+        return s.kind
+    if track(s) == "speed":
+        return "slip"
+    return "conceptual" if s.kind == "slip" else s.kind  # a "slip" they couldn't see or explain is a concept gap
 
 
 def track(s: Session) -> str:
@@ -437,8 +441,13 @@ def track(s: Session) -> str:
     speed:   knows the idea, slipped while rushing -> find, fix, finish, teach back (no lessons).
     concept: the rule in their head is wrong      -> find, explain, understand (picture, experiment,
              easier twin), fix, finish, teach back."""
-    if s.kind in ("slip", "misread"):
+    if s.kind == "misread":
         return "speed"
+    if s.kind == "slip":
+        # Same mistake, different students: one who needed real help (couldn't find or explain it) has a
+        # concept gap, whatever the mistake looks like on paper.
+        struggled = s.peak_confusion >= 1.5 or bool([u for u in s.used if u != "visual"])
+        return "concept" if struggled else "speed"
     if "located_self" in s.path and "explained_self" in s.path and s.peak_confusion < 1 \
             and not [u for u in s.used if u != "visual"]:
         return "speed"  # diagnosed as a concept mistake, but they found and explained it at once
@@ -1118,7 +1127,7 @@ def _bottom_out(s: Session, student: str = "") -> dict:
 def _plug(s: Session, etype: str, event: dict, text: str) -> dict:
     w = (s.last_ui or {}).get("widget") or _plug_widget(s)  # the experiment on screen, whichever it is
     if etype == "plug" and w:
-        values = {k: float(v) for k, v in (event.get("values") or w["vars"]).items()}
+        values = {k: (int(float(v)) if float(v).is_integer() else float(v)) for k, v in (event.get("values") or w["vars"]).items()}
         try:
             left, right = checker.evaluate([w["left"], w["right"]], values)
         except (MathParseError, ValueError, TypeError):
@@ -1616,7 +1625,8 @@ Facts (all verified):
 
 Write three parts, in plain English, using the student's own lines and numbers:
 - what_happened: one or two sentences. Quote the line before and the line they wrote, and say exactly what they did.
-- why_wrong: two or three sentences. Why that move is not allowed, with a tiny check using numbers that shows it fails.
+- why_wrong: two or three sentences. Why that move is not allowed. If a verified_number_check is given, use exactly
+  those numbers; never calculate anything yourself and never write any other computed value.
 - remember: one short sentence they can say in their head next time.
 No LaTeX, no $ signs; write maths as plain text (x^2, sqrt(5)). No greeting, no praise, no emojis."""
 
@@ -1634,7 +1644,20 @@ def _mistake_note(s: Session) -> dict:
     if s.fw is None:
         s.diag["_explain"] = fallback
         return fallback
+    check = ""
+    var = s.truth.univariate
+    if var is not None and s.problem.equations:
+        try:
+            r0 = checker.parse_step(s.problem.equations[0]).relations[0]
+            v = _student_value(s, var)
+            lhs, rhs = sp.nsimplify((r0.lhs).subs(var, v)), sp.nsimplify(r0.rhs.subs(var, v))
+            if lhs != rhs:
+                check = (f"putting their wrong value {var} = {v} into {s.problem.equations[0]} gives "
+                         f"{sp.sstr(lhs)} on the left and {sp.sstr(rhs)} on the right, so it is not a solution")
+        except (MathParseError, IndexError, TypeError, AttributeError):
+            check = ""
     facts = {"question": s.question, "line_before": before, "line_written": broken, "line_number": n,
+             "verified_number_check": check or "(none: do not invent one)",
              "the_wrong_rule_they_used": s.m.get("pattern"), "the_true_rule": s.m.get("rule"),
              "why_students_do_this": s.m.get("why"), "their_corrected_line": s.corrected or "(not recorded)",
              "correct_final_answer": s.truth.answer_text()}
@@ -1659,7 +1682,7 @@ def report(s: Session, mastered: bool) -> dict:
     rev = _revision_data().get(s.chapter, {})
     bank = bank_by_id()
     believed, true_rule = s.m.get("pattern"), s.m.get("rule")
-    if (c := s.m.get("choice")) and (r0 := _prev_relation(s)) is not None:  # in the student's own numbers
+    if (c := s.m.get("choice")) and "{rhs}" in c["wrong"] and (r0 := _prev_relation(s)) is not None:  # their numbers
         believed, true_rule = c["wrong"].format(rhs=sp.sstr(r0.rhs)), c["right"].format(rhs=sp.sstr(r0.rhs))
     traps = sorted(({"title": m["title"], "wrong": m["pattern"], "right": m["rule"], "yours": m["id"] == s.m.get("id")}
                     for m in bank.values() if m["chapter"] == s.chapter and not m["id"].startswith("GEN-")),

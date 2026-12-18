@@ -33,7 +33,10 @@ from pydantic import BaseModel
 from . import checker, prompts
 from .checker import MathParseError, Problem, Truth
 from .llm import LLMUnavailable, get_llm
-from .rag import bank_by_id
+from .rag import bank_by_id, load_concepts
+from . import config
+import json
+from functools import lru_cache
 
 IDK = re.compile(r"\b(idk|i don'?t know|dont know|no idea|pata nahi|nahi pata|nhi pata|pta nhi|samajh nahi|samjh nahi|"
                  r"samajh nhi|samjha nahi|confused|kuch nahi|no clue|help)\b|^\s*\?+\s*$|"
@@ -80,6 +83,7 @@ QUESTION = re.compile(r"^\s*(why|how|kyu|kyun|kyon|kaise|matlab|samjhao|explain|
                       r"kya matlab|kya hota)\b|\b(why|kyun|kyu|kaise|how come)\b[^.]*\?\s*$|^\s*(क्यों|कैसे|मतलब|समझाओ)", re.I)
 # Right, but unsure ("maybe the 2ab is missing?"): confirm it so they learn to trust their reasoning.
 HEDGE = re.compile(r"\b(maybe|perhaps|i think|i guess|not sure|probably|shayad|lagta hai|sure nahi)\b|शायद|लगता", re.I)
+SHOW_ME = re.compile(r"\b(show me|picture|diagram|draw it|visual|dikhao|dikha do|chitra)\b|दिखाओ|चित्र", re.I)
 STEP_REF = re.compile(r"(?:step|line|stp)\s*#?\s*(\d+)|^\s*(\d+)\s*$", re.I)
 
 
@@ -109,11 +113,13 @@ class Session:
     revealed_step: bool = False
     revealed_answer: bool = False
     twin_truth: Truth | None = None
+    name: str = ""              # the student's first name, for a personal tone and report
     lang: str = "auto"          # what the student picked: auto | en | hinglish | hi
     auto_lang: str = "en"       # what "auto" currently resolves to
     last_ui: dict | None = None
     mood: str = ""              # "frustrated" for the next message only: opens with empathy, shrinks the task
     choice: list[dict] | None = None  # the "which one is true?" options, with the answer kept server-side
+    responses: list[dict] = field(default_factory=list)  # every answer, marked: the student's report card
     created: float = field(default_factory=time.time)
 
     # convenience
@@ -203,6 +209,8 @@ def say(s: Session, instruction: str, template: str, facts: dict | None = None,
     lang = lang_of(s)
     facts = dict(facts or {})
     facts.setdefault("question", s.question)
+    if s.name:
+        facts.setdefault("student_name", f"{s.name} (use the name now and then, not in every message)")
     if s.mood == "frustrated":
         done = progress(s)
         facts["progress_so_far"] = "; ".join(done) or "they started and stayed with it"
@@ -346,10 +354,29 @@ def _ui(s: Session, mode: str, **extra) -> dict:
             "highlight": s.fw if s.revealed_step else None, **extra}
 
 
+def _kind_seen(s: Session) -> str:
+    """The kind of mistake as the evidence shows it: a 'conceptual' diagnosis that the student found and
+    explained at once was really a slip."""
+    return "slip" if s.kind != "misread" and track(s) == "speed" else s.kind
+
+
+def track(s: Session) -> str:
+    """Which of the two streams this student is on, decided by evidence as the session goes.
+    speed:   knows the idea, slipped while rushing -> find, fix, finish, teach back (no lessons).
+    concept: the rule in their head is wrong      -> find, explain, understand (picture, experiment,
+             easier twin), fix, finish, teach back."""
+    if s.kind in ("slip", "misread"):
+        return "speed"
+    if "located_self" in s.path and "explained_self" in s.path and s.peak_confusion < 1 \
+            and not [u for u in s.used if u != "visual"]:
+        return "speed"  # diagnosed as a concept mistake, but they found and explained it at once
+    return "concept"
+
+
 def public_state(s: Session) -> dict:
     """Shown in the 'behind the scenes' panel of the demo UI."""
     return {
-        "stage": s.stage, "confusion": round(s.confusion, 2), "peak_confusion": round(s.peak_confusion, 2),
+        "stage": s.stage, "track": track(s), "confusion": round(s.confusion, 2), "peak_confusion": round(s.peak_confusion, 2),
         "hint_level": s.hint_level, "scaffolds_used": s.used, "path": s.path, "attempts": s.attempts,
         "language": {"chosen": s.lang, "speaking": lang_of(s)},
         "diagnosis": {
@@ -384,12 +411,119 @@ def progress(s: Session) -> list[str]:
     return done
 
 
-def _reply(s: Session, text: str, ui: dict, extra: dict | None = None) -> dict:
+def _log(s: Session, what: str, verdict: str) -> None:
+    """Record one student move for the report: correct | partial | wrong | help | question | tried."""
+    s.responses.append({"stage": s.stage, "what": what, "verdict": verdict})
+
+
+def _reply(s: Session, text: str, ui: dict, extra: dict | None = None, visual: dict | None = None) -> dict:
     s.transcript.append({"role": "tutor", "text": text, "stage": s.stage})
+    ui = {**ui, "visual_available": _visual(s) is not None and "visual" not in s.used and s.stage not in ("done", "teach_back")}
     s.last_ui = ui
     s.mood = ""
-    return {"session_id": s.id, "messages": [{"role": "tutor", "text": text}], "ui": ui,
+    msg = {"role": "tutor", "text": text, **({"visual": visual} if visual else {})}
+    return {"session_id": s.id, "messages": [msg], "ui": ui,
             "state": public_state(s), "lang": lang_of(s), **(extra or {})}
+
+
+# ---------------------------------------------------------------- visuals ---
+# Pictures, not paragraphs. Each one is built from verified facts (the student's own lines, SymPy, or the
+# knowledge base), never drawn by the LLM.
+
+def _square_parts(s: Session) -> tuple[str, str] | None:
+    """(x + 3)^2 in the line before the mistake -> ("x", "3")."""
+    try:
+        st = checker.parse_step(s.diag.get("prev") or s.question)
+    except MathParseError:
+        return None
+    for r in st.relations:
+        for e in (r.lhs, r.rhs):
+            if e is None:
+                continue
+            for q in sp.preorder_traversal(e):
+                if isinstance(q, sp.Pow) and isinstance(q.base, sp.Add) and q.exp == 2 and len(q.base.args) == 2:
+                    var = [a for a in q.base.args if a.free_symbols]
+                    num = [a for a in q.base.args if not a.free_symbols]
+                    if len(var) == 1 and len(num) == 1:
+                        return sp.sstr(var[0]), sp.sstr(abs(num[0]))
+    return None
+
+
+_OP_LABEL = [("square of a bracket", "opened the bracket"), ("roots read from factors", "read the roots from the factors"),
+             ("distribution", "multiplied out the bracket"), ("square root", "took the square root"),
+             ("nth term", "used the nth-term formula"), ("constant changed", "moved / worked out the numbers")]
+
+
+def _op_label(s: Session) -> str:
+    feats = " ".join(s.diag.get("features") or [])
+    return next((lab for key, lab in _OP_LABEL if key in feats), "made a change here")
+
+
+def _chain(s: Session, mode: str, region: list[int] | None = None) -> dict | None:
+    """The student's working as a chain of lines joined by arrows, so they SEE where it broke.
+    mode "region": arrows inside the suspect region get a "?"; mode "reveal": arrows before the break get
+    a tick, the broken arrow a cross with "here is the mistake", and later arrows "carried forward"."""
+    fw = s.fw
+    if fw is None:
+        return None
+    lines, off = list(s.steps), 0
+    if fw == 0:  # the very first line already disagrees with the question: show the question above it
+        lines, off = [s.diag.get("prev") or s.question] + lines, 1
+    marks = []
+    for i in range(1, len(lines)):  # arrow i joins line i-1 to line i
+        step = i - off  # index into s.steps of the line the arrow points to
+        if mode == "region":
+            lo, hi = region or (0, len(s.steps) - 1)
+            marks.append("?" if lo <= step <= hi else "")
+        else:
+            marks.append("ok" if step < fw else "bad" if step == fw else "carried")
+    return {"kind": "chain", "lines": lines, "marks": marks, "first_line_no": 1 - off,
+            "label": _op_label(s) if mode == "reveal" else "", "mode": mode}
+
+
+def _visual(s: Session) -> dict | None:
+    """The picture that explains this misconception. Uses the student's own numbers only where that
+    can't give the answer away; otherwise a simpler example."""
+    mid = s.m.get("id", "")
+    if mid in ("Q-SQUARE-SUM", "Q-SQUARE-DIFF"):
+        a, b = _square_parts(s) or ("a", "b")
+        return {"kind": "area", "a": a, "b": b, "sign": "-" if mid == "Q-SQUARE-DIFF" else "+",
+                "caption": f"({a} {'-' if mid == 'Q-SQUARE-DIFF' else '+'} {b})² is a whole square: four pieces, not two."}
+    if mid == "Q-SQRT-PLUSMINUS":
+        return {"kind": "pm", "k": 9, "root": 3, "caption": "Two numbers square to 9: 3 and -3. Both are answers."}
+    if mid == "Q-ROOT-SIGN":
+        return {"kind": "zero", "factor": "x - 4", "good": 4, "bad": -4,
+                "caption": "A factor is zero when you put in the number that cancels it: x - 4 needs x = 4."}
+    if mid.startswith("AP-") and mid not in ("AP-SUM-FORMULA", "AP-SUM-VS-TERM", "AP-SUM-LAST-TERM"):
+        nums = [int(n) for n in re.findall(r"-?\d+", s.question)[:3]]
+        if len(nums) == 3 and nums[1] - nums[0] == nums[2] - nums[1] and nums[1] != nums[0]:
+            a, d = nums[0], nums[1] - nums[0]
+            return {"kind": "jumps", "a": a, "d": d, "terms": [a + i * d for i in range(4)],
+                    "caption": f"To reach term 4 from term 1 you make 3 jumps of {d}. Term n needs (n - 1) jumps."}
+    return None
+
+
+def _auto_visual(s: Session) -> dict | None:
+    v = _visual(s)
+    if v and "visual" not in s.used:
+        s.used.append("visual")
+        return v
+    return None
+
+
+def _show_visual(s: Session, text: str = "") -> dict:
+    """The student asked to see it: explain with a picture, then hand back the same task."""
+    v = _visual(s)
+    s.used.append("visual")
+    s.path.append("visual")
+    _log(s, "Asked to see it as a picture", "help")
+    ui = s.last_ui or _ui(s, s.stage, **_stage_extras(s))
+    msg = say(s, "Explain the idea using the picture shown under your message (describe what it shows in 2 short "
+                 f"sentences: {v['caption']}). Do not write their corrected step or the final answer. Then hand them "
+                 f"back to the task: {_TASK.get(s.stage, 'continue')}.",
+              f"Yeh picture dekho 👇 {v['caption']} Ab wapas — {_TASK_HI.get(s.stage, 'aage badho')}.",
+              {"picture": v["caption"], "rule": s.m["rule"]}, student=text, reveal=v["kind"] == "area")
+    return _reply(s, msg, ui, visual=v)
 
 
 def set_lang(s: Session, lang: str) -> dict:
@@ -410,11 +544,11 @@ def set_lang(s: Session, lang: str) -> dict:
 # ------------------------------------------------------------------ start ---
 
 def create_session(question: str, chapter: str, steps: list[str], problem: Problem, diag: dict,
-                   lang: str = "auto") -> Session:
+                   lang: str = "auto", name: str = "") -> Session:
     truth = checker.solve_problem(problem)
     s = Session(id=uuid.uuid4().hex[:12], question=question, chapter=chapter, steps=steps,
                 problem=problem, truth=truth, diag=diag, step_states=["unknown"] * len(steps),
-                lang=lang if lang in LANGS else "auto")
+                lang=lang if lang in LANGS else "auto", name=re.sub(r"[^\w .'-]", "", name or "").strip()[:30])
     SESSIONS[s.id] = s
     _gc()
     return s
@@ -450,7 +584,7 @@ def start(s: Session) -> dict:
         return _reply(s, text, _ui(s, "final"))
     s.stage = "locate"
     s.path.append("locate")
-    text = say(s, f"Greet briefly. Tell the student that one of their {n} steps has a problem, without saying "
+    text = say(s, f"Greet briefly, by name if student_name is given. Tell the student that one of their {n} steps has a problem, without saying "
                   "which. Ask them to tap the step where they think it went wrong. Make it feel like a "
                   "detective game, not a test.",
                f"Chalo detective bante hain! 🔍 Tumhare {n} steps mein se kisi ek step par gadbad hui hai. "
@@ -479,12 +613,17 @@ def handle(s: Session, event: dict) -> dict:
         if active:  # wants to quit: empathy first, then the smallest possible next step
             s.mood = "frustrated"
             s.path.append("frustrated")
+            _log(s, "Felt stuck and wanted to give up", "help")
             etype = "idk"
 
+    if active and (etype == "visual" or (etype == "message" and text and SHOW_ME.search(text))) and _visual(s) \
+            and "visual" not in s.used and s.stage != "locate":
+        return _show_visual(s, text)
     if etype == "message" and text:
         if ANSWER_BEG.search(text) and s.stage not in ("done",):
             return _answer_beg(s, text)
         if active and QUESTION.search(text) and not IDK.search(text):
+            _log(s, "Asked a question", "question")
             return _answer_question(s, text)
         if (s.stage in ("locate", "explain", "fix") and DEFEND.search(text) and not NOT_DEFENCE.search(text)
                 and not text.rstrip().endswith("?")
@@ -558,6 +697,7 @@ def _prove_it(s: Session, text: str) -> dict:
     """'My step is right.' Arguing doesn't change minds; the student's own test does."""
     s.used.append("prove_it")
     s.path.append("defended_work")
+    _log(s, "Said the working was right", "wrong")
     if s.stage == "locate":
         w = _substitute_back(s)
         if w:
@@ -584,6 +724,7 @@ def _prove_it(s: Session, text: str) -> dict:
 
 
 def _answer_beg(s: Session, text: str) -> dict:
+    _log(s, "Asked for the answer", "help")
     _bump(s, 0.5)
     s.path.append("asked_for_answer")
     if s.path.count("asked_for_answer") >= 3:
@@ -629,6 +770,7 @@ def _locate(s: Session, etype: str, event: dict, text: str) -> dict:
         k = int(event.get("index", -1))
         s.attempts["locate"] += 1
         if k == fw:
+            _log(s, f"Found the broken line (line {k + 1})", "correct")
             _bump(s, -0.5)
             s.step_states[k] = "wrong"
             s.revealed_step = True
@@ -640,14 +782,15 @@ def _locate(s: Session, etype: str, event: dict, text: str) -> dict:
                           f"Ekdum sahi pakda! 🎯 Step {k + 1} mein hi gadbad hai — bas ek chhoti si chook. "
                           f"Dhyan se dekho aur step {k + 1} ko sahi karke likho.",
                           {"broken_step": s.steps[k], "probe": s.m["probe"]})
-                return _reply(s, msg, _ui(s, "fix", fix_step=k))
+                return _reply(s, msg, _ui(s, "fix", fix_step=k), visual=_chain(s, "reveal"))
             s.stage = "explain"
             msg = say(s, f"Celebrate: the student found the broken step (step {k + 1}) themselves. Now ask them to "
                          "explain in their own words what went wrong there. Use the probe question.",
                       f"Ekdum sahi pakda! 🎯 Step {k + 1} mein hi gadbad hai. Ab batao — {s.m['probe']}",
                       {"broken_step": s.steps[k], "probe": s.m["probe"]})
-            return _reply(s, msg, _ui(s, "explain"))
+            return _reply(s, msg, _ui(s, "explain"), visual=_chain(s, "reveal"))
         if 0 <= k < len(s.steps):
+            _log(s, f"Picked line {k + 1}", "wrong")
             _bump(s, 0.5)
             s.hint_level += 1
             if k < fw:
@@ -665,6 +808,7 @@ def _locate(s: Session, etype: str, event: dict, text: str) -> dict:
                         f"pehle hi kuch toot chuka tha. Thoda peeche jao.")
             return _locate_hint(s, fact, tmpl)
     if etype == "idk":
+        _log(s, "Asked for a hint", "help")
         _bump(s, 1.0)
         s.hint_level += 1
         return _locate_hint(s, "The student does not know.", "Koi baat nahi! Main thoda help karta hoon.")
@@ -687,7 +831,7 @@ def _locate_hint(s: Session, fact: str, opener: str) -> dict:
                   f"{opener} Gadbad step {lo + 1} se step {hi + 1} ke beech kahin hai. "
                   "In steps ko ek-ek karke dhyan se dekho, phir tap karo.",
                   {"region": f"steps {lo + 1}-{hi + 1}"})
-        return _reply(s, msg, _ui(s, "locate", region=[lo, hi]))
+        return _reply(s, msg, _ui(s, "locate", region=[lo, hi]), visual=_chain(s, "region", [lo, hi]))
     # reveal and move to explanation
     s.revealed_step = True
     s.step_states[fw] = "wrong"
@@ -698,7 +842,7 @@ def _locate_hint(s: Session, fact: str, opener: str) -> dict:
                  "Ask the probe question so the student thinks about why.",
               f"{opener} Dekho step {fw + 1} ko: \"{s.steps[fw]}\". Yahan kuch gadbad hai. {s.m['probe']}",
               {"broken_step": s.steps[fw], "probe": s.m["probe"]})
-    return _reply(s, msg, _ui(s, "explain"))
+    return _reply(s, msg, _ui(s, "explain"), visual=_chain(s, "reveal"))
 
 
 # ---------------------------------------------------------------- explain ---
@@ -710,6 +854,7 @@ def _explain(s: Session, etype: str, event: dict, text: str) -> dict:
                      f"Known mistake: {s.m['description']}", f"{s.m['rule']}. {s.m['description']}", text)
         if len(text) < 4:
             _bump(s, 0.25)
+        _log(s, "Explained what went wrong", {"correct": "correct", "partial": "partial"}.get(j.verdict, "wrong"))
         if j.verdict == "correct":
             _bump(s, -0.5)
             s.path.append("explained_self")
@@ -726,6 +871,8 @@ def _explain(s: Session, etype: str, event: dict, text: str) -> dict:
             return _reply(s, msg, _ui(s, "fix", fix_step=s.fw))
         _bump(s, 0.25 if j.verdict == "partial" else 0.75)
         return _next_scaffold(s, partial=j.verdict == "partial", student=text, missing=j.missing)
+    if not s.mood:
+        _log(s, "Didn't know why it was wrong", "help")
     _bump(s, 1.0)
     return _next_scaffold(s, partial=False, student=text)
 
@@ -781,7 +928,7 @@ def _next_scaffold(s: Session, partial: bool, student: str = "", missing: str = 
                       lead + s.m["explanation"] + f" Ab step {s.fw + 1} dobara likho.",
                       {"explanation": s.m["explanation"], "rule": s.m["rule"], "concept_note": concept,
                        "missing": missing}, student=student)
-            return _reply(s, msg, _ui(s, "fix", fix_step=s.fw, rule=s.m["rule"]))
+            return _reply(s, msg, _ui(s, "fix", fix_step=s.fw, rule=s.m["rule"]), visual=_auto_visual(s))
         if nxt == "misread":
             s.used.append("misread")
             s.stage = "fix"
@@ -810,7 +957,7 @@ def _bottom_out(s: Session, student: str = "") -> dict:
                      "and ask them to redo the question from the broken step to the final answer.",
                   f"{s.m['explanation']} Rule: {s.m['rule']}. Ab step {s.fw + 1} se dobara solve karke final answer likho.",
                   {"explanation": s.m["explanation"], "rule": s.m["rule"]}, student=student)
-    return _reply(s, msg, _ui(s, "final", rule=s.m["rule"]))
+    return _reply(s, msg, _ui(s, "final", rule=s.m["rule"]), visual=_auto_visual(s))
 
 
 # ------------------------------------------------------------------- plug ---
@@ -826,6 +973,7 @@ def _plug(s: Session, etype: str, event: dict, text: str) -> dict:
         same = left == right
         result = {"left": left, "right": right, "values": values, "same": same}
         s.path.append("plugged")
+        _log(s, "Tested the rule with numbers", "tried")
         if not s.revealed_step:  # the "prove it" test ran before they found the step: now go find it
             s.stage = "locate"
             msg = say(s, f"The student's answer, put back into the question, gives {left} on one side and {right} on "
@@ -854,7 +1002,8 @@ def _plug(s: Session, etype: str, event: dict, text: str) -> dict:
             tmpl = (f"Dekha? Dono {left} hain! Matlab yeh case bhi kaam karta hai jo chhoot gaya tha. "
                     f"Ab step {s.fw + 1} sahi karke likho.")
         msg = say(s, instr, tmpl, {"left_value": left, "right_value": right, "values": values})
-        return _reply(s, msg, _ui(s, "fix", fix_step=s.fw, widget=w, plug_result=result), {"plug_result": result})
+        return _reply(s, msg, _ui(s, "fix", fix_step=s.fw, widget=w, plug_result=result), {"plug_result": result},
+                      visual=_auto_visual(s) if not same or w["source"] != "substitute_back" else None)
     if etype == "idk":
         _bump(s, 0.75)
         return _next_scaffold(s, partial=False, student=text)
@@ -875,6 +1024,7 @@ def _choice(s: Session, etype: str, event: dict, text: str) -> dict:
         if not text:  # a tap; typed picks are already in the transcript
             s.transcript.append({"role": "student", "text": f"[picked: {picked['text']}]", "stage": s.stage})
         true_rule = next(o["text"] for o in opts if o["correct"])
+        _log(s, "Picked the true rule" if picked["correct"] else "Picked the wrong rule", "correct" if picked["correct"] else "wrong")
         if picked["correct"]:
             _bump(s, -0.5)
             s.path.append("picked_true_rule")
@@ -904,6 +1054,7 @@ def _twin_stage(s: Session, etype: str, event: dict, text: str) -> dict:
     if etype == "submit_twin" and text:
         s.attempts["twin"] += 1
         res = checker.check_text_step(text, s.twin_truth)
+        _log(s, "Solved the warm-up question", "correct" if res["is_final_answer"] else "wrong")
         if res["is_final_answer"]:
             _bump(s, -0.5)
             s.path.append("twin_solved")
@@ -938,7 +1089,7 @@ def _twin_worked(s: Session, student: str) -> dict:
               f"Chalo warm-up saath mein: {s.m['explanation']} Isliye answer hai {ans}. "
               f"Ab yahi idea step {s.fw + 1} mein lagao aur use sahi likho.",
               {"twin_answer": ans, "rule": s.m["rule"]}, student=student)
-    return _reply(s, msg, _ui(s, "fix", fix_step=s.fw, rule=s.m["rule"]))
+    return _reply(s, msg, _ui(s, "fix", fix_step=s.fw, rule=s.m["rule"]), visual=_auto_visual(s))
 
 
 # -------------------------------------------------------------------- fix ---
@@ -982,11 +1133,13 @@ def _fix(s: Session, etype: str, event: dict, text: str) -> dict:
             # show the two rules side by side (or test it, if that hasn't been tried).
             _bump(s, 0.5)
             s.path.append("repeated_mistake")
+            _log(s, "Wrote the same wrong line again", "wrong")
             return _next_scaffold(s, partial=False, student=text, prefer="choice",
                                   lead="Yeh toh wahi line hai jo pehle likhi thi 🙂 Matlab purana rule abhi bhi dimaag mein baitha hai. ",
                                   situation="The student wrote the SAME wrong line again: the old rule is still in "
                                             "their head. Say so kindly in one line, with no blame.")
         if res["status"] in ("ok", "unverifiable") and not _same_as_previous(s, text):
+            _log(s, "Fixed the broken line", "correct")
             _bump(s, -0.5)
             s.path.append("fixed_step")
             if s.fw is not None:
@@ -1002,6 +1155,7 @@ def _fix(s: Session, etype: str, event: dict, text: str) -> dict:
         if res["status"] in ("ok", "unverifiable"):
             return _reply(s, "Yeh toh pichli line jaisa hi hai 🙂 Ek step aage badho — galat wali line ko sahi karke likho.",
                           _ui(s, "fix", fix_step=s.fw))
+        _log(s, "Tried to fix the line", "wrong")
         _bump(s, 0.75)
         if s.attempts["fix"] >= 3:
             return _bottom_out(s, text)
@@ -1033,12 +1187,15 @@ def _final(s: Session, etype: str, event: dict, text: str) -> dict:
         except MathParseError:
             return _reply(s, "Answer aise likho: x = 4 or x = -10", _ui(s, "final"))
         if ok:
+            _log(s, "Reached the final answer", "correct")
             return _to_teach_back(s, text, "The student reached the correct final answer.")
         answer_shaped = all((r.lhs is None or r.lhs in s.truth.target) and not r.rhs.free_symbols
                             for r in st.relations)
         if status == "ok" and not answer_shaped:  # a correct intermediate step: that's progress
             s.path.append("progress_step")
+            _log(s, "Wrote a correct next step", "correct")
             return _reply(s, "Yeh step sahi hai ✅ Aise hi aage badho — final answer tak pahuncho.", _ui(s, "final"))
+        _log(s, "Final answer", "partial" if reason == "loses a correct solution" or status == "ok" else "wrong")
         _bump(s, 0.75)
         if s.attempts["final"] >= 3:
             s.revealed_answer = True
@@ -1087,6 +1244,7 @@ def _teach_back(s: Session, etype: str, event: dict, text: str) -> dict:
     s.attempts["teach"] += 1
     if text and etype != "idk":
         j = judge(s, f"The tutor (playing a student) claimed: '{claim}'", s.m["teach_back_key"], text)
+        _log(s, "Corrected Bhaiya (teach-back)", {"correct": "correct", "partial": "partial"}.get(j.verdict, "wrong"))
         if j.verdict == "correct":
             s.path.append("taught_back")
             if HEDGE.search(text):
@@ -1104,7 +1262,7 @@ def _teach_back(s: Session, etype: str, event: dict, text: str) -> dict:
 def _finish(s: Session, text: str, mastered: bool) -> dict:
     s.stage = "done"
     s.revealed_answer = True
-    s.step_states = ["ok" if st != "wrong" else "wrong" for st in s.step_states]
+    s.step_states = [st if st in ("wrong", "fixed") else "ok" for st in s.step_states]
     end = " This is the LAST message of the session: do not ask any question or set a new task."
     if mastered:
         template = f"Arre wah, tumne mujhe sikha diya! 🙏 Yaad rakhna: {s.m['rule'].rstrip('.')}."
@@ -1117,14 +1275,22 @@ def _finish(s: Session, text: str, mastered: bool) -> dict:
                      "to remember." + end, template, {"key": s.m["teach_back_key"], "rule": s.m["rule"]}, student=text, reveal=True)
     if "?" in msg:  # the session is over; a dangling question has nowhere to be answered
         msg = template
+    msg += "\n\n" + _CLOSING[lang_of(s)].format(name=f", {s.name}" if s.name else "")
     return _reply(s, msg, _ui(s, "done", summary=summary(s, mastered)))
+
+
+_CLOSING = {
+    "en": "✅ Problem solved{name}! Your report is ready below: where it broke, what to revise, and problems to practise. Any doubt? Ask me here, anytime.",
+    "hinglish": "✅ Problem solve ho gaya{name}! Tumhari report neeche ready hai: galti kahan hui, kya revise karna hai, aur practice ke sawaal. Koi doubt ho toh yahin poochho.",
+    "hi": "✅ सवाल हल हो गया{name}! तुम्हारी report नीचे तैयार है: गलती कहाँ हुई, क्या दोहराना है, और practice के सवाल। कोई doubt हो तो यहीं पूछो।",
+}
 
 
 def summary(s: Session, mastered: bool) -> dict:
     return {
         "broken_step": None if s.fw is None else s.fw + 1,
         "broken_text": None if s.fw is None else s.steps[s.fw],
-        "error_kind": s.kind,
+        "error_kind": _kind_seen(s),
         "misconception": s.m.get("title"),
         "rule": s.m.get("rule"),
         "correct_answer": s.truth.answer_text(),
@@ -1134,8 +1300,150 @@ def summary(s: Session, mastered: bool) -> dict:
         "peak_confusion": round(s.peak_confusion, 2),
         "student_turns": sum(1 for t in s.transcript if t["role"] == "student"),
         "profile": profile(s),
+        "chapter": s.chapter,
+        "misconception_id": s.m.get("id"),
+        "report": report(s, mastered),
         "believed": s.m.get("pattern") if "=" in (s.m.get("pattern") or "") and s.kind != "misread" else None,
         "practice": practice(s),
+    }
+
+
+@lru_cache
+def _revision_data() -> dict:
+    return json.loads((config.DATA_DIR / "revision.json").read_text())
+
+
+_LEVEL = {"correct": "strong", "partial": "developing", "wrong": "weak"}
+
+
+def _skills(s: Session, mastered: bool) -> list[dict]:
+    out = []
+    if s.fw is not None:
+        lv = "correct" if "located_self" in s.path else "partial" if "located_after_hint" in s.path else "wrong"
+        out.append({"skill": "Spotting your own mistake", "level": _LEVEL[lv], "evidence": {
+            "correct": f"You found line {s.fw + 1} yourself.", "partial": "You found it after a hint.",
+            "wrong": "Bhaiya had to point to the line."}[lv]})
+    tries = [r["verdict"] for r in s.responses if r["what"] == "Explained what went wrong"]
+    if tries or s.stage == "done" and "explained_self" not in s.path and s.fw is not None and s.kind != "slip":
+        lv = "correct" if tries and tries[0] == "correct" else "partial" if "correct" in tries or "partial" in tries else "wrong"
+        out.append({"skill": "Explaining why it was wrong", "level": _LEVEL[lv], "evidence": {
+            "correct": "You explained it in your own words, first time.", "partial": "You got part of the reason.",
+            "wrong": "You needed help to see why."}[lv]})
+    lv = "correct" if mastered and s.peak_confusion < 1 else "partial" if mastered else "wrong"
+    out.append({"skill": f"The rule: {s.m.get('title', 'this idea')}", "level": _LEVEL[lv], "evidence": {
+        "correct": "You taught it back without any help.", "partial": "You taught it back, after some help.",
+        "wrong": "You couldn't teach it back yet. Revise this rule first."}[lv]})
+    finals = [r["verdict"] for r in s.responses if r["what"] in ("Final answer", "Reached the final answer")]
+    if "answer_revealed" in s.path:
+        lv = "wrong"
+    elif not finals or finals[0] == "correct":
+        lv = "correct"
+    else:
+        lv = "partial"
+    out.append({"skill": "Finishing and checking the answer", "level": _LEVEL[lv], "evidence": {
+        "correct": "Your final answer was complete first time.",
+        "partial": "You reached it, but missed something on the first try (like a second root).",
+        "wrong": "The answer had to be shown. Practise substituting your roots back."}[lv]})
+    return out
+
+
+def _grind(s: Session) -> list[dict]:
+    """Targeted practice: the same idea first, then the closest related traps, then the original question."""
+    bank, items, seen = bank_by_id(), [], {s.m.get("id")}
+    if s.m.get("twin"):
+        items.append({"question": s.m["twin"]["question"], "why": f"Same idea as your mistake ({s.m['title'].lower()})"
+                      + (". Solve it again, without help." if "twin" in s.used else ".")})
+    related = [r["id"] for r in (s.diag.get("retrieved") or [])] + [m["id"] for m in bank.values() if m["chapter"] == s.chapter]
+    for rid in related:
+        m2 = bank.get(rid)
+        if len(items) >= 3:
+            break
+        if m2 and rid not in seen and m2.get("twin") and m2["chapter"] == s.chapter:
+            seen.add(rid)
+            items.append({"question": m2["twin"]["question"], "why": f"A related trap: {m2['title'].lower()}."})
+    if profile(s) != "quick":
+        items.append({"question": s.question, "why": "Your original question. Redo it tomorrow on a blank page, without looking."})
+    return items
+
+
+_NCERT = {  # NCERT Class 10 Mathematics (rationalised edition), book code jemh1
+    "linear": ("Chapter 3: Pair of Linear Equations in Two Variables", "https://ncert.nic.in/textbook.php?jemh1=3-14"),
+    "quadratics": ("Chapter 4: Quadratic Equations", "https://ncert.nic.in/textbook.php?jemh1=4-14"),
+    "ap": ("Chapter 5: Arithmetic Progressions", "https://ncert.nic.in/textbook.php?jemh1=5-14"),
+}
+
+
+def _coach(s: Session, skills: list[dict]) -> dict:
+    """The verdict on this student, in plain words: a speed problem, a concept gap, or a reading problem."""
+    who = f"{s.name}, " if s.name else ""
+    chapter = _revision_data().get(s.chapter, {}).get("title", s.chapter).lower()
+    quick = profile(s) == "quick"
+    lagging = [k["skill"] for k in skills if k["level"] != "strong"]
+    if s.kind != "misread" and track(s) == "speed":
+        return {"type": "speed", "lagging": lagging,
+                "headline": f"{who}you know {chapter}. This was a speed slip, not a concept gap.",
+                "advice": ["Think each step through before you write it. Say it in your head: \"x - 2 = 0, so x = +2\".",
+                           "Slow down on the last two lines. That is where fast solvers slip.",
+                           "Before you finish, put every answer back into the original question.",
+                           "Do the practice set with no timer: accuracy first, speed later."]}
+    if s.kind == "misread":
+        return {"type": "reading", "lagging": lagging,
+                "headline": f"{who}your method is fine. The question was read wrongly.",
+                "advice": ["Read the question twice and underline what is asked.",
+                           "Compare your first line with the question, term by term.",
+                           "At the end, check that your answer is the thing the question asked for."]}
+    if quick:
+        return {"type": "concept", "lagging": lagging,
+                "headline": f"{who}you corrected the rule quickly. One revision will lock it in.",
+                "advice": [f"Read the rule once more: {s.m['rule']}.", "Do the first two practice questions today.",
+                           "Redo the original question tomorrow, without looking."]}
+    return {"type": "concept", "lagging": lagging,
+            "headline": f"{who}your arithmetic is fine. The gap is a concept: {s.m['title'].lower()}.",
+            "advice": [f"First learn the rule: {s.m['rule']}. The revision sheet below has it, with the formulas.",
+                       "Test the rule yourself with small numbers, like in the experiment, until it feels obvious.",
+                       "Then do the practice set in order: the first question is the same idea with easier numbers.",
+                       "Come back tomorrow and redo the original question without looking."]}
+
+
+def _resources(s: Session) -> list[dict]:
+    out = []
+    for c in (s.diag.get("concepts") or [])[:2]:
+        if c.get("title") and c.get("text"):
+            out.append({"title": c["title"], "text": c["text"], "kind": "note"})
+    if s.chapter in _NCERT:
+        title, url = _NCERT[s.chapter]
+        out.append({"title": f"NCERT Class 10 Maths, {title}", "url": url, "kind": "book",
+                    "text": "Read the worked examples, then try the exercises at the end of the chapter."})
+    return out
+
+
+def report(s: Session, mastered: bool) -> dict:
+    """The end-of-session report: what went wrong, how each answer went, what to upskill, what to grind,
+    and a revision sheet for the chapter."""
+    tally = {k: sum(1 for r in s.responses if r["verdict"] == k) for k in ("correct", "partial", "wrong", "help", "question")}
+    skills = _skills(s, mastered)
+    upskill = [f"{sk['skill']}: {sk['evidence']}" for sk in skills if sk["level"] != "strong"]
+    rev = _revision_data().get(s.chapter, {})
+    bank = bank_by_id()
+    traps = sorted(({"title": m["title"], "wrong": m["pattern"], "right": m["rule"], "yours": m["id"] == s.m.get("id")}
+                    for m in bank.values() if m["chapter"] == s.chapter and not m["id"].startswith("GEN-")),
+                   key=lambda t: not t["yours"])
+    return {
+        "coach": _coach(s, skills),
+        "resources": _resources(s),
+        "misconception": {"title": s.m.get("title"), "believed": s.m.get("pattern"), "rule": s.m.get("rule"),
+                          "why": s.m.get("why"), "kind": _kind_seen(s),
+                          "where": None if s.fw is None else {"line": s.fw + 1, "text": s.steps[s.fw],
+                                                               "before": s.diag.get("prev")}},
+        "responses": s.responses,
+        "tally": tally,
+        "skills": skills,
+        "upskill": upskill,
+        "grind": _grind(s),
+        "revision": {"chapter": rev.get("title", s.chapter), "formulas": rev.get("formulas", []),
+                     "patterns": rev.get("patterns", []),
+                     "notes": [{"title": c["title"], "text": c["text"]} for c in load_concepts() if c["chapter"] == s.chapter],
+                     "traps": traps},
     }
 
 
@@ -1154,5 +1462,16 @@ def practice(s: Session) -> str | None:
 
 
 def _done(s: Session, etype: str, event: dict, text: str) -> dict:
-    return _reply(s, "Session complete! Naya question try karna ho toh upar 'New question' dabao 🚀",
-                  _ui(s, "done", summary=summary(s, "taught_back" in s.path)))
+    """After the session the loop stays open: any doubt about this chapter gets a real answer."""
+    ui = _ui(s, "done", summary=summary(s, "taught_back" in s.path))
+    if not text:
+        return _reply(s, "Koi doubt ho toh neeche likho 🙂", ui)
+    rev = _revision_data().get(s.chapter, {})
+    msg = say(s, "The session is over and the student has a doubt. Answer it fully and clearly in at most 5 short "
+                 "sentences (the answer may now be shown). Use the facts; if the doubt is outside this chapter, answer "
+                 "briefly and suggest what to revise. End by inviting another doubt.",
+              f"Accha sawaal! Yaad rakho: {s.m['rule']}. {s.m['explanation']} Aur koi doubt?",
+              {"rule": s.m["rule"], "explanation": s.m["explanation"], "why": s.m["why"],
+               "chapter_formulas": "; ".join(f"{f['name']}: {f['formula']}" for f in rev.get("formulas", [])),
+               "correct_answer": s.truth.answer_text()}, student=text, reveal=True)
+    return _reply(s, msg, ui, visual=_visual(s))

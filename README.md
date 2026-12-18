@@ -10,7 +10,7 @@
 ![Gemini](https://img.shields.io/badge/Gemini-vision%20%2B%20language-8E75B2?logo=googlegemini&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/Qdrant-hybrid%20RAG-DC244C)
 ![SymPy](https://img.shields.io/badge/SymPy-step%20checker-3B5526)
-![Tests](https://img.shields.io/badge/tests-93%20passing-3DDC97)
+![Tests](https://img.shields.io/badge/tests-97%20passing-3DDC97)
 
 **[Live demo](#)** · **[Demo video](#)** · [Approach](#1-how-i-approached-the-problem) · [Test cases](#4-test-cases-i-tried) · [Where it fails](#5-where-it-still-fails) · [What's next](#6-what-id-do-next)
 
@@ -29,7 +29,8 @@
 |---|---|
 | **The brief** | A student uploads a photo of a maths question and their attempt. Help them understand *where their thinking broke* and reach the correct answer. |
 | **My approach** | A maths engine (SymPy) finds the first line that is mathematically wrong, with certainty. A tutor called "Bhaiya" then coaches the student to find that line, explain it, test it, fix it, and finally **teach it back**. Bhaiya speaks English, Hinglish or Hindi. |
-| **Results** | The broken line was found in **22/22** test solutions, and the misconception was named correctly in **19/22**. **34/34** simulated tutoring sessions ended with the right answer, and **0** leaked it early. All 93 automated tests pass. |
+| **Two streams** | A student who *knows the idea but rushed* and a student with a *real concept gap* are different problems, so they take different paths: a **speed track** (find → fix → finish → teach back) and a **concept track** (find → explain → understand with pictures and experiments → fix → finish → teach back). Each ends in a personal report and a learning profile that builds up over sessions. |
+| **Results** | The broken line was found in **22/22** test solutions, and the misconception was named correctly in **19/22**. **34/34** simulated tutoring sessions ended with the right answer, and **0** leaked it early. All 97 automated tests pass. |
 | **Scope** | CBSE Class 10 algebra: quadratic equations, arithmetic progressions, pairs of linear equations. |
 
 <table>
@@ -77,12 +78,18 @@ I defined it as **the first line that is mathematically unsound**: the first lin
 The student finds the line, explains it, tests their own rule with numbers, fixes the line in their own copy, and finally teaches the idea back. Help only gets stronger when there is evidence they are stuck: hints, an experiment, an easier twin question, a worked step. The final answer is never simply handed over.
 
 **Step 4: Adapt to the student, not just "fast" or "slow".**
-Real students also defend their work, ask "why?", give up, repeat the same mistake, or get it right but sound unsure. Each of these has its own response (see [3.3](#33-how-bhaiya-adapts-to-different-students)).
+Real students also defend their work, ask "why?", give up, repeat the same mistake, or get it right but sound unsure. Each of these has its own response (see [3.3](#33-the-two-streams-side-by-side) and [3.5](#35-how-bhaiya-adapts-to-different-students)).
 
-**Step 5: Measure before polishing.**
+**Step 5: Two streams, decided by evidence.**
+Every student starts on the path their mistake suggests, then moves track based on what they actually do. If a mistake first diagnosed as conceptual is found and explained straight away, the student moves to the **speed track**: they knew the idea and rushed. The report's advice follows the track: *"slow down, check each step, substitute back"* for a speed slip, or *"learn the rule first, then practise"* for a concept gap.
+
+**Step 6: Show, don't tell.**
+Every hint and explanation comes with a picture built from verified data, never drawn by the LLM. Their working appears as a chain of lines with ✓ on each correct step and ✗ with **"Here is the mistake"** where it broke. Further pictures include an area model of (a+b)², a number line for ± roots, and AP terms as jumps.
+
+**Step 7: Measure before polishing.**
 I wrote 22 labelled student solutions and a simulated-student harness *before* tuning anything. They caught real bugs (listed in [4.5](#45-bugs-the-tests-caught)).
 
-**Step 6: Narrow the scope so quality could be high.**
+**Step 8: Narrow the scope so quality could be high.**
 With one day, I chose algebra, where every step can be verified by machine, over covering the whole syllabus badly.
 
 ---
@@ -142,7 +149,34 @@ The obvious build is **photo → LLM → "here is your mistake and the correct s
 | **Teach back** | Roles flip. Bhaiya makes the same mistake on a new example, and the student corrects him. | LLM judge, against a rubric |
 | **Summary** | Sees where it broke, the rule they believed (struck through), and, if they needed help, one question to practise tomorrow. | — |
 
-### 3.3 How Bhaiya adapts to different students
+### 3.3 The two streams, side by side
+
+| | Speed track: *"knows it, rushed"* | Concept track: *"the rule in their head is wrong"* |
+|---|---|---|
+| **Example** | Tejmul writes `x = −2, −3` from `(x − 2)(x − 3) = 0` | Pukal writes `(x + 3)² = x² + 9` |
+| **How the track is chosen** | The mistake is a slip, or the student finds the line and explains it at once with no help | The student can't explain the line, or needs help to find it |
+| **Path** | Find → Fix → Finish → Teach back → Report | Find → Explain → **Understand** (step-chain picture, area model, number experiment, "which rule is true?", easier twin question) → Fix → Finish → Teach back → Report |
+| **Tone** | Quick, no lectures | Patient: names their progress, makes each next step smaller |
+| **Report verdict** | *"Tejmul, you know quadratic equations. This was a speed slip, not a concept gap."* Advice: think each step through, slow down on the last lines, substitute back. | *"Pukal, your arithmetic is fine. The gap is a concept: squaring a sum term by term."* Advice: learn the rule, test it with numbers, do the practice set in order. |
+
+A **path bar** above the answer box shows which track the student is on and where they are in it, and it updates if the student moves track.
+
+### 3.4 After the problem is solved: the report and the learning profile
+
+When the problem is solved, Bhaiya says *"✅ Problem solved, Tejmul! Your report is ready"*, and the conversation stays open for doubts. The report has six parts:
+
+1. **Coach's verdict:** a speed slip or a concept gap, with what to do about it.
+2. **Where the thinking broke:** the line before, the broken line, the rule they believed (struck through), and the true rule.
+3. **How you answered:** every answer marked right, partly right, not yet, or asked for help.
+4. **Skills:** finding your own mistake, explaining it, the rule, finishing and checking. Each is rated *strong*, *developing* or *weak*, with the evidence, plus **where to upskill**.
+5. **Read this and practise:** concept notes, the NCERT chapter link, and a practice set. The practice set holds the same idea with easier numbers, the closest related traps, and the original question to redo tomorrow.
+6. **Revision sheet for the chapter:** every formula, the patterns for spotting which method to use, and all the chapter's common traps (wrong ✗ next to right ✓), with theirs highlighted.
+
+The **learning profile** ("My progress") is kept per student name on the device. It shows sessions, a day streak, the share of mistakes found yourself, answers right, skill per chapter, and each mistake marked *mastered*, *getting there* or *revise*.
+
+While the tutor works, a step-by-step loader says what's happening (*"Reading your question → Checking each of your lines → Finding where your thinking broke"*), so a slow network never looks like a frozen app.
+
+### 3.5 How Bhaiya adapts to different students
 
 **The two students in the demo video:**
 
@@ -227,7 +261,7 @@ Each of the labelled cases was tutored from start to finish by simulated student
 
 The answer-seeker spams *"bas answer bata do"* and still never gets it. The student's profile (quick or needed support) was detected correctly in all 34 sessions. These sessions were run before the "other kinds of students" in 3.3 were added; those cases are covered by the flow tests below and were checked by hand against live Gemini.
 
-### 4.4 Automated tests: 93, all offline
+### 4.4 Automated tests: 97, all offline
 
 | Area | What is tested |
 |---|---|
@@ -236,6 +270,7 @@ The answer-seeker spams *"bas answer bata do"* and still never gets it. The stud
 | **Full tutoring flows** | Quick student, confused student, answer-beggar, all-correct solution, a tap on a later line that only carries the error forward, and the answer never leaking (including from templates). |
 | **Student behaviours** | Defends their work, asks why (without the location being given away), gives up in English, Hinglish and Hindi, repeats the same mistake, unsure but right, "pata nahi" followed by a real attempt. |
 | **Language** | Detecting English, Hinglish and Hindi, Auto mode following the student, and switching language mid-session. |
+| **Two streams, pictures and report** | The speed-track verdict for a named quick student and the concept-track verdict for a named confused one; the step-chain picture with the suspect region and the broken arrow; the area-model picture on request; the report (answer log, skills, practice set, revision sheet with the student's trap first); doubts answered after the session. |
 
 ### 4.5 Bugs the tests caught
 
@@ -262,6 +297,8 @@ All are fixed, each with a regression test.
 | 7 | **The explanation judge may be too lenient** | A student pastes the rule without understanding it. | The simulated students write cleaner than a stressed 15-year-old, so the evals probably flatter the judge. Teach-back partly protects against this, because its example is new. |
 | 8 | **Speed and model availability** | A reply sometimes takes several seconds. | Gemini often returned 503/504 errors under load. A reply in the wrong language costs a second call to translate. A few fixed system messages exist only in Hinglish. |
 | 9 | **Prototype infrastructure** | A server restart loses sessions. | Sessions are in memory. The free hosting tier sleeps (about 50 s cold start). No accounts or rate limiting. |
+| 10 | **Pictures exist for the most common mistakes only** | (a+b)², (a−b)², ± roots, root signs and AP terms have their own picture. Other mistakes get only the step-chain picture. | Each picture is hand-built and tested, not generated, so the maths in it can be trusted. |
+| 11 | **The learning profile lives on one device** | Clearing the browser loses it, and a student can't see it on another phone. | There are no accounts in the prototype. |
 
 ---
 
@@ -280,6 +317,8 @@ Each fix below matches the failure with the same number in section 5:
 | 7 | Ask a short numeric follow-up the student must *solve*, not just explain. Calibrate the judge on real student answers labelled by teachers. |
 | 8 | Stream replies, write all templates in all three languages, cache translations, and keep a faster fallback model. |
 | 9 | Store sessions in a database, add accounts and rate limiting, use an always-on server, and add monitoring. |
+| 10 | Add a picture for each misconception family (balance scales for moving terms across =, fraction bars, factor trees), each with a test that the picture's maths is correct. |
+| 11 | Store the profile on the server with accounts, so it follows the student across devices and teachers can see their class. |
 
 ---
 
@@ -335,7 +374,7 @@ cd frontend && npm install && npm run dev     # http://localhost:3000
 
 ```bash
 cd backend
-.venv/bin/python -m pytest                                    # 93 tests, offline
+.venv/bin/python -m pytest                                    # 97 tests, offline
 .venv/bin/python -m evals.run_evals --scripted-cases 8 --llm-students 5
 ```
 
@@ -356,7 +395,7 @@ backend/
   app/llm.py          Gemini wrapper: model fallback chains, offline mode
   data/               29 misconceptions, 18 concept notes, sample copies
   evals/              22 labelled cases, evaluation harness, reports
-  tests/              93 unit and flow tests
+  tests/              97 unit and flow tests
 frontend/             Next.js: landing page, chat, the student's copy, answer box
 docs/screenshots/     images used in this README
 ```

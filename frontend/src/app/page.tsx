@@ -3,18 +3,24 @@
 import { useEffect, useRef, useState } from "react";
 import BehindScenes from "@/components/BehindScenes";
 import Dock from "@/components/Dock";
-import { Camera, Check, Eye, Pencil, Plus } from "@/components/Icons";
+import { Camera, Chart, Check, Eye, Pencil, Plus } from "@/components/Icons";
 import Landing from "@/components/Landing";
 import Logo, { Mark } from "@/components/Logo";
 import Notebook from "@/components/Notebook";
 import LangPicker from "@/components/LangPicker";
 import ThemeToggle from "@/components/ThemeToggle";
-import { api, compressImage, type Example, type ReadResult, type TurnResponse, type TutorEvent } from "@/lib/api";
+import Progress from "@/components/Progress";
+import Report from "@/components/Report";
+import Visual from "@/components/Visual";
+import Thinking from "@/components/Thinking";
+import TrackBar from "@/components/TrackBar";
+import { api, compressImage, type Example, type ReadResult, type TurnResponse, type TutorEvent, type Visual as V } from "@/lib/api";
+import { saveSession } from "@/lib/progress";
 import { strings, useLangChoice, type Lang } from "@/lib/lang";
 import { pretty, prettyEdit, prettyText } from "@/lib/math";
 
 type Phase = "landing" | "home" | "reading" | "confirm" | "tutor";
-interface Msg { role: "tutor" | "student"; text: string }
+interface Msg { role: "tutor" | "student"; text: string; visual?: V }
 type Intro = { kind: "photo"; url: string } | { kind: "text"; title: string; lines: string[] } | null;
 
 function TutorMsg({ children }: { children: React.ReactNode }) {
@@ -52,6 +58,10 @@ export default function Home() {
   // so reading window here can't cause a hydration mismatch.
   const [showBts, setShowBts] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("bts"));
   const fileRef = useRef<HTMLInputElement>(null);
+  const [sheet, setSheet] = useState<"report" | "progress" | null>(null);
+  // The student's name, remembered on this device: Bhaiya and the report address them by it.
+  const [name, setName] = useState(() => { try { return localStorage.getItem("seekho-name") || ""; } catch { return ""; } });
+  const saveName = (n: string) => { setName(n); try { localStorage.setItem("seekho-name", n); } catch {} };
   const [langChoice, setLangChoice] = useLangChoice();
   // An explicit choice applies instantly; "auto" follows what the backend detected from the student.
   const lang: Lang = langChoice !== "auto" ? langChoice : turn?.lang ?? "en";
@@ -104,8 +114,8 @@ export default function Home() {
     try {
       let ready = r;
       if (questionEdited) ready = { ...(await api.readText(r.question, r.steps)), steps: r.steps, question: r.question };
-      const first = await api.start(ready, langChoice);
-      setRead(ready); setTurn(first); setMsgs(first.messages.map((m) => ({ role: "tutor", text: m.text }))); setPhase("tutor");
+      const first = await api.start(ready, langChoice, name.trim());
+      setRead(ready); setTurn(first); setMsgs(first.messages.map((m) => ({ role: "tutor", text: m.text, visual: m.visual }))); setPhase("tutor");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -120,11 +130,12 @@ export default function Home() {
     try {
       const r = await api.send(turn.session_id, { lang: langChoice, ...ev });
       setTurn(r);
-      const incoming = r.messages.map((x) => ({ role: "tutor" as const, text: x.text }));
+      const incoming = r.messages.map((x) => ({ role: "tutor" as const, text: x.text, visual: x.visual }));
+      if (r.ui.mode === "done" && r.ui.summary && read) saveSession(r.session_id, read.question, r.ui.summary, name.trim());
       setMsgs((m) => {
         if (!r.replace_last) return [...m, ...incoming];
         const at = m.map((x) => x.role).lastIndexOf("tutor");
-        return at < 0 ? [...m, ...incoming] : [...m.slice(0, at), ...incoming, ...m.slice(at + 1)];
+        return at < 0 ? [...m, ...incoming] : [...m.slice(0, at), { ...incoming[0], visual: m[at].visual }, ...m.slice(at + 1)];
       });
     } catch (e) {
       setError((e as Error).message);
@@ -159,6 +170,11 @@ export default function Home() {
           <nav className="top-actions">
             <LangPicker value={langChoice} onChange={changeLang} speaking={phase === "tutor" ? turn?.lang : undefined} />
             <ThemeToggle />
+            {phase !== "landing" && (
+              <button className="chip-btn" onClick={() => setSheet("progress")} aria-label="My learning profile">
+                <Chart /> <span className="hide-sm">My progress</span>
+              </button>
+            )}
             {phase === "landing" && (
               <>
                 <a className="nav-link" href="#how">How it works</a>
@@ -193,6 +209,10 @@ export default function Home() {
 
           <div className="composer home-composer">
             {error && <div className="error" role="alert">{error}</div>}
+            <div className="name-row">
+              <label htmlFor="sn">Your name</label>
+              <input id="sn" className="bare-input" value={name} onChange={(e) => saveName(e.target.value)} placeholder="e.g. Tejmul" autoComplete="given-name" maxLength={30} />
+            </div>
             {!typed ? (
               <>
                 <input className="bare-input" value={question} onChange={(e) => setQuestion(e.target.value)}
@@ -264,7 +284,11 @@ export default function Home() {
 
               {hasSide && <div className="mob-only inline-copy">{copyEl}{showBts && <BehindScenes state={turn!.state} />}</div>}
 
-              {phase === "reading" && <Typing label="Reading your copy" />}
+              {phase === "reading" && (
+                <Thinking stages={intro?.kind === "photo"
+                  ? ["Looking at your photo", "Copying every line exactly, mistakes included", "Understanding the question", "Almost ready"]
+                  : ["Reading your working", "Understanding the question", "Almost ready"]} />
+              )}
 
               {phase === "confirm" && read && (
                 <TutorMsg>
@@ -296,20 +320,31 @@ export default function Home() {
               )}
 
               {phase === "tutor" && msgs.map((m, i) => m.role === "tutor"
-                ? <TutorMsg key={i}><span className="p">{prettyText(m.text)}</span></TutorMsg>
+                ? <TutorMsg key={i}><span className="p">{prettyText(m.text)}</span>{m.visual && <Visual v={m.visual} />}</TutorMsg>
                 : <div key={i} className="msg student"><div className="bubble">{prettyText(m.text)}</div></div>)}
 
-              {phase === "tutor" && busy && <Typing label="Bhaiya is thinking" />}
+              {phase === "confirm" && busy && (
+                <Thinking stages={["Reading your question", "Solving it myself, so I know the right answer", "Checking each of your lines",
+                  "Finding where your thinking broke", "Getting Bhaiya ready"]} />
+              )}
+              {phase === "tutor" && busy && <Thinking every={1800} stages={["Reading your answer", "Checking it", "Bhaiya is writing"]} />}
               {error && <div className="error" role="alert">{error}</div>}
             </div>
 
+            {phase === "tutor" && turn && read && turn.state.track && (
+              <TrackBar track={turn.state.track} mode={turn.ui.mode} />
+            )}
             {phase === "tutor" && turn && read && (
-              <Dock ui={turn.ui} steps={read.steps} busy={busy} t={t} onEvent={send} onRestart={() => restart("home")} />
+              <Dock ui={turn.ui} steps={read.steps} busy={busy} t={t} onEvent={send} onRestart={() => restart("home")}
+                onReport={() => setSheet("report")} />
             )}
 
           </div>
         </main>
       )}
+
+      {sheet === "report" && turn?.ui.summary && read && <Report s={turn.ui.summary} question={read.question} name={name.trim()} onClose={() => setSheet(null)} />}
+      {sheet === "progress" && <Progress name={name.trim()} onClose={() => setSheet(null)} />}
     </div>
   );
 }

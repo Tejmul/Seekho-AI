@@ -247,3 +247,70 @@ def test_asking_if_their_work_is_right_is_not_defending_it(api):
     sid = _to_explain(api)
     r = send(api, sid, type="message", text="is my step correct?")
     assert "defended_work" not in r["state"]["path"]
+
+
+# ------------------------------------------------------------- pictures and the report ---
+
+def test_pictures_show_where_it_broke_and_why(api):
+    r = start(api, "quad-square-sum")
+    sid = r["session_id"]
+    r = send(api, sid, type="tap_step", index=3)                       # wrong tap -> region hint with a picture
+    v = r["messages"][0]["visual"]
+    assert v["kind"] == "chain" and v["mode"] == "region" and "?" in v["marks"]
+    r = send(api, sid, type="tap_step", index=1)                       # found it -> the chain marks the break
+    v = r["messages"][0]["visual"]
+    assert v["marks"][0] == "bad" and v["marks"][1:] == ["carried", "carried"] and v["label"] == "opened the bracket"
+    assert r["ui"]["visual_available"]
+    r = send(api, sid, type="visual")                                   # "show me with a picture"
+    v = r["messages"][0]["visual"]
+    assert v == {**v, "kind": "area", "a": "x", "b": "3", "sign": "+"} and r["ui"]["mode"] == "explain"
+    assert not r["ui"]["visual_available"]
+
+
+def test_report_after_a_confused_session(api):
+    r = start(api, "quad-square-sum")
+    sid = r["session_id"]
+    send(api, sid, type="message", text="pata nahi")
+    send(api, sid, type="message", text="pata nahi")
+    send(api, sid, type="message", text="pata nahi")
+    for _ in range(4):
+        r = send(api, sid, type="message", text="pata nahi")
+        if r["ui"]["mode"] in ("final", "teach_back"):
+            break
+    r = send(api, sid, type="submit_final", text="x = 4 or x = -10")
+    r = send(api, sid, type="message", text="pata nahi")
+    rep = r["ui"]["summary"]["report"]
+    assert rep["misconception"]["believed"] == "(a+b)^2 = a^2 + b^2" and rep["misconception"]["where"]["line"] == 2
+    assert rep["tally"]["help"] >= 3 and rep["responses"]
+    assert {s["level"] for s in rep["skills"]} & {"weak"} and rep["upskill"]
+    assert 2 <= len(rep["grind"]) <= 4 and rep["grind"][-1]["question"].startswith("Solve: (x + 3)")
+    rev = rep["revision"]
+    assert rev["chapter"] == "Quadratic equations" and len(rev["formulas"]) >= 6 and rev["patterns"]
+    assert rev["traps"][0]["yours"] and len(rev["notes"]) == 8
+
+
+def test_named_quick_student_gets_a_speed_verdict_and_can_ask_doubts(api):
+    r = api.post("/api/session", json={**_payload("quad-sign-slip"), "name": "Tejmul"}).json()
+    sid = r["session_id"]
+    send(api, sid, type="tap_step", index=4)
+    send(api, sid, type="submit_fix", text="x = 2, 3")
+    r = send(api, sid, type="message", text="nahi, x-5=0 se x=5 aata hai aur x+2=0 se x=-2, signs flip hote hain")
+    assert "Tejmul" in r["messages"][0]["text"] and "✅" in r["messages"][0]["text"]
+    rep = r["ui"]["summary"]["report"]
+    assert rep["coach"]["type"] == "speed" and rep["coach"]["headline"].startswith("Tejmul, you know quadratic")
+    assert any(x.get("url", "").startswith("https://ncert.nic.in/") for x in rep["resources"])
+    r = send(api, sid, type="message", text="why does the sign flip?")         # the loop stays open
+    assert r["ui"]["mode"] == "done" and r["messages"][0]["text"]
+
+
+def test_concept_gap_student_gets_a_concept_verdict(api):
+    r = api.post("/api/session", json={**_payload("quad-square-sum"), "name": "Pukal"}).json()
+    sid = r["session_id"]
+    for _ in range(8):
+        r = send(api, sid, type="message", text="pata nahi")
+        if r["ui"]["mode"] == "final":
+            break
+    send(api, sid, type="submit_final", text="x = 4 or x = -10")
+    r = send(api, sid, type="message", text="pata nahi")
+    coach = r["ui"]["summary"]["report"]["coach"]
+    assert coach["type"] == "concept" and coach["headline"].startswith("Pukal, your arithmetic is fine")

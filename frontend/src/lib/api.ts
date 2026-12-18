@@ -24,6 +24,36 @@ export interface PlugWidget {
 }
 export interface PlugResult { left: string; right: string; values: Record<string, number>; same: boolean }
 
+export type Visual =
+  | { kind: "chain"; lines: string[]; marks: ("ok" | "bad" | "carried" | "?" | "")[]; first_line_no: number; label: string; mode: "region" | "reveal" }
+  | { kind: "area"; a: string; b: string; sign: "+" | "-"; caption: string }
+  | { kind: "pm"; k: number; root: number; caption: string }
+  | { kind: "zero"; factor: string; good: number; bad: number; caption: string }
+  | { kind: "jumps"; a: number; d: number; terms: number[]; caption: string };
+
+export type Verdict = "correct" | "partial" | "wrong" | "help" | "question" | "tried";
+export interface Answer { stage: string; what: string; verdict: Verdict }
+export interface Skill { skill: string; level: "strong" | "developing" | "weak"; evidence: string }
+
+export interface Report {
+  coach: { type: "speed" | "concept" | "reading"; headline: string; advice: string[]; lagging: string[] };
+  resources: { title: string; text: string; kind: "note" | "book"; url?: string }[];
+  misconception: { title: string; believed: string; rule: string; why: string; kind: string;
+    where: { line: number; text: string; before: string | null } | null };
+  responses: Answer[];
+  tally: Record<"correct" | "partial" | "wrong" | "help" | "question", number>;
+  skills: Skill[];
+  upskill: string[];
+  grind: { question: string; why: string }[];
+  revision: {
+    chapter: string;
+    formulas: { name: string; formula: string }[];
+    patterns: string[];
+    notes: { title: string; text: string }[];
+    traps: { title: string; wrong: string; right: string; yours: boolean }[];
+  };
+}
+
 export interface Summary {
   broken_step: number | null; broken_text: string | null; error_kind: string; misconception: string;
   rule: string; correct_answer: string; found_it_themselves: boolean; scaffolds_used: string[];
@@ -32,6 +62,9 @@ export interface Summary {
   believed?: string | null;
   /** One thing to practise tomorrow, for anyone who needed help. */
   practice?: string | null;
+  chapter?: string;
+  misconception_id?: string;
+  report?: Report;
 }
 
 export interface UI {
@@ -46,11 +79,13 @@ export interface UI {
   claim?: string;
   rule?: string;
   options?: { id: string; text: string }[];
+  /** A picture explanation exists for this mistake and hasn't been shown yet. */
+  visual_available?: boolean;
   summary?: Summary;
 }
 
 export interface TutorState {
-  stage: string; confusion: number; peak_confusion: number; hint_level: number;
+  stage: string; track?: "speed" | "concept"; confusion: number; peak_confusion: number; hint_level: number;
   scaffolds_used: string[]; path: string[]; attempts: Record<string, number>;
   diagnosis: {
     first_wrong_step: number | null; status: string; reason: string; error_kind: string;
@@ -63,7 +98,7 @@ export interface TutorState {
 
 export interface TurnResponse {
   session_id: string;
-  messages: { role: "tutor"; text: string }[];
+  messages: { role: "tutor"; text: string; visual?: Visual }[];
   ui: UI;
   /** The language Bhaiya is speaking now (resolved from "auto" if needed). */
   lang?: "en" | "hinglish" | "hi";
@@ -103,8 +138,8 @@ export const api = {
     return call<ReadResult>("/api/read", { method: "POST", body: fd });
   },
   readText: (question: string, steps: string[]) => call<ReadResult>("/api/read_text", json({ question, steps })),
-  start: (r: ReadResult, lang: string) =>
-    call<TurnResponse>("/api/session", json({ question: r.question, chapter: r.chapter, steps: r.steps, problem: r.problem, lang })),
+  start: (r: ReadResult, lang: string, name = "") =>
+    call<TurnResponse>("/api/session", json({ question: r.question, chapter: r.chapter, steps: r.steps, problem: r.problem, lang, name })),
   send: (sid: string, ev: TutorEvent) => call<TurnResponse>(`/api/session/${sid}/event`, json(ev)),
 };
 

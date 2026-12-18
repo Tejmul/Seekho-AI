@@ -49,6 +49,7 @@ class StartIn(BaseModel):
     steps: list[str]
     problem: ProblemIn
     lang: str = "auto"  # auto | en | hinglish | hi
+    name: str = ""
 
 
 class TextIn(BaseModel):
@@ -127,7 +128,7 @@ def start_session(body: StartIn) -> dict:
         diag = understand.diagnose(body.question, body.chapter, steps, problem)
     except MathParseError as e:
         raise HTTPException(422, f"I couldn't understand some maths here: {e}. Please edit that line.")
-    s = tutor.create_session(body.question, body.chapter, steps, problem, diag, body.lang)
+    s = tutor.create_session(body.question, body.chapter, steps, problem, diag, body.lang, body.name)
     return tutor.start(s)
 
 

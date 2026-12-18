@@ -1,0 +1,61 @@
+{
+  "quadratics": {
+    "title": "Quadratic equations",
+    "formulas": [
+      {"name": "Standard form", "formula": "ax^2 + bx + c = 0,  a ≠ 0"},
+      {"name": "Square of a sum", "formula": "(a + b)^2 = a^2 + 2ab + b^2"},
+      {"name": "Square of a difference", "formula": "(a - b)^2 = a^2 - 2ab + b^2"},
+      {"name": "Difference of squares", "formula": "a^2 - b^2 = (a + b)(a - b)"},
+      {"name": "Square root", "formula": "x^2 = k  (k > 0)  ⇒  x = +√k or x = -√k"},
+      {"name": "Zero product", "formula": "(x - p)(x - q) = 0  ⇒  x = p or x = q"},
+      {"name": "Quadratic formula", "formula": "x = (-b ± √(b^2 - 4ac)) / 2a"},
+      {"name": "Discriminant", "formula": "D = b^2 - 4ac"},
+      {"name": "Nature of roots", "formula": "D > 0: two distinct real roots · D = 0: two equal roots · D < 0: no real roots"}
+    ],
+    "patterns": [
+      "A bracket squared equals a number, like (x + 3)^2 = 49? Take ± square roots straight away: x + 3 = ±7.",
+      "No constant term, like x^2 = 3x? Bring everything to one side and factor out x. Never divide by x, or you lose x = 0.",
+      "Factorising looks hard? Write it in standard form, find D first, then use the formula.",
+      "Splitting the middle term: find two numbers whose PRODUCT is a·c and whose SUM is b.",
+      "A quadratic has at most two roots. If you found one, look for the other.",
+      "Always put each root back into the ORIGINAL equation. Both sides must match."
+    ]
+  },
+  "ap": {
+    "title": "Arithmetic progressions",
+    "formulas": [
+      {"name": "Common difference", "formula": "d = a_2 - a_1  (next minus previous)"},
+      {"name": "nth term", "formula": "a_n = a + (n - 1)d"},
+      {"name": "Number of terms", "formula": "n = (l - a)/d + 1"},
+      {"name": "Sum of n terms", "formula": "S_n = n/2 [2a + (n - 1)d]"},
+      {"name": "Sum using the last term", "formula": "S_n = n/2 (a + l)"},
+      {"name": "Term from sums", "formula": "a_n = S_n - S_(n-1)"}
+    ],
+    "patterns": [
+      "Write the first three terms and read a and d before anything else.",
+      "To reach the nth term you make (n - 1) jumps of d, not n.",
+      "A decreasing AP has a negative d. Put it in brackets when you substitute.",
+      "Read the question twice: 'find the term' means a_n, 'find the sum' means S_n.",
+      "'How many terms?' means set a_n equal to the last term and solve for n."
+    ]
+  },
+  "linear": {
+    "title": "Pair of linear equations",
+    "formulas": [
+      {"name": "General form", "formula": "a_1x + b_1y + c_1 = 0,  a_2x + b_2y + c_2 = 0"},
+      {"name": "Unique solution", "formula": "a_1/a_2 ≠ b_1/b_2"},
+      {"name": "No solution", "formula": "a_1/a_2 = b_1/b_2 ≠ c_1/c_2"},
+      {"name": "Infinitely many solutions", "formula": "a_1/a_2 = b_1/b_2 = c_1/c_2"},
+      {"name": "Distributing", "formula": "k(a + b) = ka + kb,   -(a - b) = -a + b"},
+      {"name": "Fractions", "formula": "a/b + c/d = (ad + bc)/bd"}
+    ],
+    "patterns": [
+      "One variable already alone, like y = 5 - x? Use substitution.",
+      "Same coefficient in both equations? Use elimination: subtract, changing EVERY sign of the second equation.",
+      "When a term crosses the = sign, its sign flips: + becomes -, × becomes ÷.",
+      "Multiplying an equation? Multiply EVERY term on BOTH sides.",
+      "Fractions? Multiply the whole equation by the LCM first.",
+      "Put your x and y back into BOTH equations to check."
+    ]
+  }
+}

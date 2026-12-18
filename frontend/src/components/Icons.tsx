@@ -47,3 +47,9 @@ export const Moon = ({ size = 18 }: P) => (
 export const Globe = ({ size = 18 }: P) => (
   <svg {...base(size)}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z" /></svg>
 );
+export const Chart = ({ size = 18 }: { size?: number }) => (
+  <svg {...base(size)}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+);
+export const Image = ({ size = 16 }: { size?: number }) => (
+  <svg {...base(size)}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="m21 16-5-5-9 9" /></svg>
+);

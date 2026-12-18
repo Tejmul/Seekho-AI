@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { PlugResult, PlugWidget, Summary, TutorEvent, UI } from "@/lib/api";
 import type { Strings } from "@/lib/lang";
 import { pretty, prettyEdit } from "@/lib/math";
-import { Arrow, Flask, Pencil, Swap, Tap } from "./Icons";
+import { Arrow, Flask, Image, Pencil, Swap, Tap } from "./Icons";
 
 interface Props {
   ui: UI;
@@ -13,6 +13,7 @@ interface Props {
   t: Strings;
   onEvent: (ev: TutorEvent, echo?: string) => void;
   onRestart: () => void;
+  onReport: () => void;
 }
 
 const KEYS: [string, string][] = [["x²", "²"], ["^", "^"], ["√", "√"], ["±", "±"], ["(", "("], [")", ")"], ["=", " = "], ["or", " or "]];
@@ -105,7 +106,7 @@ function Evidence({ w, r, label }: { w: PlugWidget; r: PlugResult; label: string
   );
 }
 
-function SummaryCard({ s, onRestart }: { s: Summary; onRestart: () => void }) {
+function SummaryCard({ s, onRestart, onReport }: { s: Summary; onRestart: () => void; onReport: () => void }) {
   const kind: Record<string, string> = { slip: "Careless slip", procedural: "Method mix-up", conceptual: "Wrong rule in the head", misread: "Misread the question" };
   return (
     <div className="summary">
@@ -121,12 +122,15 @@ function SummaryCard({ s, onRestart }: { s: Summary; onRestart: () => void }) {
       </dl>
       <div className="rule">{pretty(s.rule)}</div>
       {s.practice && <p className="practice"><b>Practice tomorrow</b> {pretty(s.practice)}</p>}
-      <div className="btn-row"><button className="btn" type="button" onClick={onRestart}>Try another question</button></div>
+      <div className="btn-row">
+        {s.report && <button className="btn" type="button" onClick={onReport}>See my full report</button>}
+        <button className={s.report ? "btn ghost" : "btn"} type="button" onClick={onRestart}>Try another question</button>
+      </div>
     </div>
   );
 }
 
-export default function Dock({ ui, steps, busy, t, onEvent, onRestart }: Props) {
+export default function Dock({ ui, steps, busy, t, onEvent, onRestart, onReport }: Props) {
   const fixIdx = ui.fix_step ?? ui.highlight ?? null;
 
   // Every mode is the same shape: a one-line instruction (with the hint button beside it) and one control.
@@ -214,7 +218,13 @@ export default function Dock({ ui, steps, busy, t, onEvent, onRestart }: Props) 
       );
       break;
     case "done":
-      content = ui.summary ? <SummaryCard s={ui.summary} onRestart={onRestart} /> : null;
+      content = ui.summary ? (
+        <>
+          <SummaryCard s={ui.summary} onRestart={onRestart} onReport={onReport} />
+          <Compose placeholder={t.doubtPh} submitLabel={t.send} busy={busy} multiline
+            onSubmit={(x) => onEvent({ type: "message", text: x }, x)} />
+        </>
+      ) : null;
       break;
   }
   if (!content) return null;
@@ -224,11 +234,18 @@ export default function Dock({ ui, steps, busy, t, onEvent, onRestart }: Props) 
         {label && (
           <div className="dock-head">
             <p className="dock-label">{label}</p>
-            {hint && (
-              <button className="chip hint-chip" type="button" disabled={busy} onClick={() => onEvent({ type: "idk" }, t.hintEcho)}>
-                {t.hint}
-              </button>
-            )}
+            <span className="dock-chips">
+              {ui.visual_available && (
+                <button className="chip hint-chip pic-chip" type="button" disabled={busy} onClick={() => onEvent({ type: "visual" }, t.pictureEcho)}>
+                  <Image size={14} /> {t.picture}
+                </button>
+              )}
+              {hint && (
+                <button className="chip hint-chip" type="button" disabled={busy} onClick={() => onEvent({ type: "idk" }, t.hintEcho)}>
+                  {t.hint}
+                </button>
+              )}
+            </span>
           </div>
         )}
         {content}

@@ -10,12 +10,16 @@ export function pretty(s: string): string {
     .replace(/\*/g, "")
     .replace(/\+\/-|\+-/g, "±")
     .replace(/_(\w+)/g, (_, sub: string) => sub.split("").map((c) => "₀₁₂₃₄₅₆₇₈₉"[Number(c)] ?? c).join(""))
-    .replace(/-/g, "−");
+    .replace(/=>/g, "⇒").replace(/!=/g, "≠").replace(/>=/g, "≥").replace(/<=/g, "≤")
+    // A minus sign, except the hyphen inside a word ("zero-product", "nth-term").
+    .replace(/-/g, (m: string, at: number, all: string) =>
+      /[A-Za-z]{2}$/.test(all.slice(Math.max(0, at - 2), at)) && /^[A-Za-z]{2}/.test(all.slice(at + 1, at + 3)) ? m : "−");
 }
 
 /** For chat text: only touch unambiguous maths (powers, roots), never hyphens in words. */
 export function prettyText(s: string): string {
   return s
+    .replace(/\s=>\s/g, " ⇒ ").replace(/\s!=\s/g, " ≠ ")
     .replace(/\^(\d+)/g, (_, d: string) => d.split("").map((c) => SUP[c] ?? c).join(""))
     .replace(/sqrt\(/g, "√(");
 }

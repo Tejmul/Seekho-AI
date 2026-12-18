@@ -48,7 +48,7 @@
 
 1. [How I approached the problem](#1-how-i-approached-the-problem)
 2. [Why this approach, and not the obvious one](#2-why-this-approach-and-not-the-obvious-one)
-3. [How it works](#3-how-it-works)
+3. [How it works](#3-how-it-works) · [Tech stack, maths engine and behaviour detection](#36-tech-stack-maths-engine-and-behaviour-detection)
 4. [Test cases I tried](#4-test-cases-i-tried)
 5. [Where it still fails](#5-where-it-still-fails)
 6. [What I'd do next](#6-what-id-do-next)
@@ -198,6 +198,51 @@ While the tutor works, a step-by-step loader says what's happening (*"Reading yo
 | Begs for the answer | *"bas answer bata do"* | Refuses kindly. On the third ask, gives a bigger hint instead. | Being handed the answer doesn't teach the rule. |
 | Gets lost mid-task | *"which line do I fix?"*, *"i mean the main problem"* | Replies in context: names the question, quotes the exact line to work on, and restates the task. A sentence typed in a maths box is never counted as a wrong attempt, and every stage, even the tap-only ones, has a "Type a question" box. | Being lost isn't being wrong. A canned "I didn't understand" makes a student give up. |
 | Writes in another language | Hinglish or Devanagari | **Auto** mode follows the student's language. A switch mid-session re-says the current message. | Students think in the language they're comfortable in. |
+
+
+### 3.6 Tech stack, maths engine and behaviour detection
+
+**Stack**
+
+| Layer | What it uses |
+|---|---|
+| Frontend | Next.js 16 (App Router), React 19, TypeScript, plain CSS. Hosted on Vercel. |
+| Backend | Python, FastAPI, Uvicorn, Pydantic. Hosted on Render. |
+| AI model | Google Gemini (`gemini-3.8-flash`, with fallback models) via the `google-genai` SDK. It reads the photo, grades the student's explanations and writes Bhaiya's messages. It never decides whether the maths is right. |
+| Retrieval | Qdrant Cloud. Hybrid search: Gemini embeddings (meaning) plus BM25 from `fastembed` (exact maths tokens such as `(x+3)^2`), fused, and filtered by chapter. |
+| Maths engine | **SymPy**, the source of truth for every maths decision. |
+| Tests | pytest, 105 tests, all offline. |
+
+**What SymPy does**
+
+| Job | How |
+|---|---|
+| Read the student's maths | `parse_expr` with implicit multiplication (`2x`) and `^` for powers. Input is cleaned first, because the parser uses `eval` internally. |
+| Know the right answer | Solves the original question. |
+| Find where the thinking broke | A line is *sound* if every true solution still satisfies it. The **first unsound line** is the mistake; the lines after it are marked "carried forward". |
+| Check fixes and answers | Compares with the true roots, and tells apart a missing root, an extra value, and a correct but unfinished step. |
+| Number checks | For example, x = 5 in x² + 4x − 5 gives 40, not 0. The number tests, the experiments and the report's explanation all use SymPy's numbers; the model never does arithmetic. |
+| Describe what changed between two lines | Labels such as "square of a bracket expanded", "middle term missing", "roots read from factors", "factor set equal to a non-zero number". These sharpen the knowledge base search. |
+| Spot a repeated mistake | The same line again, even rearranged, counts as the same equation. |
+
+**How behaviours are detected**
+
+| Behaviour | Signal |
+|---|---|
+| Found the mistake themselves | Tapped the broken line before any hint |
+| Explained it | Gemini grades the explanation against a rubric: right, partly right, or wrong |
+| Fixed it | SymPy checks the corrected line |
+| Doesn't know ("pata nahi") | Pattern match in English, Hinglish and Hindi, only for short messages; a long message that starts with "pata nahi" is judged as an attempt |
+| Wants to give up | "chhodo", "I give up", "नहीं होगा", … |
+| Asks for the answer | "answer bata do", "just tell me", … |
+| Asks why | Question patterns: why, kyun, kaise, … |
+| Insists the working is right | "my steps are right", "sab sahi hai", … (not when it's a question) |
+| Repeats the same mistake | Same text, or the same equation rearranged (SymPy) |
+| Lost or confused about the task | A sentence typed where maths was expected, or "which line…", "i mean…" |
+| Unsure but right | Hedge words (maybe, shayad) together with a correct explanation |
+| Language | Script and word detection: English, Hinglish, Hindi |
+
+**How the stream is chosen.** Every hint, wrong answer or "pata nahi" raises a **confusion score** (0–3). A student who finds the line, explains it at once, needs no help and keeps the score low is on the **speed track**. A student who needs hints or help, or can't explain the line, is on the **concept track**. The more stuck the student, the more concrete the next help: a picture, a number test, "which is true?", then an easier twin question. The same working can send two students down different streams.
 
 ---
 

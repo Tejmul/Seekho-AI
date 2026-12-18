@@ -81,10 +81,29 @@ NOT_DEFENCE = re.compile(r"\b(but|par|pr|lekin|should|chahiye|instead|except|siw
 # A real question ("why is there a 2ab?") deserves an answer before the task continues.
 QUESTION = re.compile(r"^\s*(why|how|kyu|kyun|kyon|kaise|matlab|samjhao|explain|what is|what's|what does|what do|"
                       r"kya matlab|kya hota)\b|\b(why|kyun|kyu|kaise|how come)\b[^.]*\?\s*$|^\s*(क्यों|कैसे|मतलब|समझाओ)", re.I)
+# "Which line do I fix?", "i mean the main problem": a question about the task itself, not about the maths.
+CLARIFY = re.compile(r"^\s*(which|where|what should|what do i|what am i|kaun ?sa|kaun ?si|kidhar|kahan|kya likh|"
+                     r"i mean|matlab main|main problem|original question)\b|कौन ?सा|कौन ?सी|कहाँ", re.I)
 # Right, but unsure ("maybe the 2ab is missing?"): confirm it so they learn to trust their reasoning.
 HEDGE = re.compile(r"\b(maybe|perhaps|i think|i guess|not sure|probably|shayad|lagta hai|sure nahi)\b|शायद|लगता", re.I)
 SHOW_ME = re.compile(r"\b(show me|picture|diagram|draw it|visual|dikhao|dikha do|chitra)\b|दिखाओ|चित्र", re.I)
 STEP_REF = re.compile(r"(?:step|line|stp)\s*#?\s*(\d+)|^\s*(\d+)\s*$", re.I)
+
+
+# Words that can legitimately appear inside a maths answer ("x = 2 or x = 3").
+_MATH_WORDS = {"or", "and", "aur", "ya", "sqrt", "root", "pm"}
+
+
+def _is_chat(text: str) -> bool:
+    """A sentence typed where a maths line is expected ("i mean the main problem"), not an attempt."""
+    words = [w for w in re.findall(r"[A-Za-z\u0900-\u097F]{2,}", text) if w.lower() not in _MATH_WORDS]
+    if len(words) < 2:
+        return False
+    try:
+        checker.parse_step(text)
+        return False
+    except MathParseError:
+        return True
 
 
 class Judgement(BaseModel):
@@ -129,7 +148,12 @@ class Session:
 
     @property
     def m(self) -> dict:
-        return self.diag.get("misconception") or bank_by_id()["GEN-ARITH-SLIP"]
+        m = self.diag.get("misconception") or bank_by_id()["GEN-ARITH-SLIP"]
+        if m.get("id") in _OWN_BRACKET:  # say it with the student's own bracket, not the KB's (x+3)
+            if "_own_m" not in self.diag:
+                self.diag["_own_m"] = _own_bracket(self, m)
+            return self.diag["_own_m"] or m
+        return m
 
     @property
     def kind(self) -> str:
@@ -201,6 +225,12 @@ def localise(s: Session, text: str, lang: str, reveal: bool) -> str:
         prompt = (prompt + f"\n\nYour previous attempt was not fully in {prompts.LANGUAGE_NAME[lang]}:\n{out}\n"
                   "Translate every word this time (maths expressions stay as they are).")
     return text
+
+
+def _tr(s: Session, text: str) -> str:
+    """A fixed (Hinglish) line in the student's language; no model call when it already fits."""
+    lang = lang_of(s)
+    return text if in_language(text, lang) else localise(s, text, lang, False)
 
 
 def say(s: Session, instruction: str, template: str, facts: dict | None = None,
@@ -449,6 +479,39 @@ def _square_parts(s: Session) -> tuple[str, str] | None:
     return None
 
 
+_OWN_BRACKET = {"Q-SQUARE-SUM": "+", "Q-SQUARE-DIFF": "-"}
+
+
+def _poly(e) -> str:
+    """x**2 + 4*x + 4 -> x^2 + 4x + 4"""
+    return re.sub(r"(\d)\*([a-z])", r"\1\2", sp.sstr(e).replace("**", "^"))
+
+
+def _own_bracket(s: "Session", m: dict) -> dict | None:
+    """The probe and explanation of a bracket-squaring mistake, rewritten for the student's own bracket."""
+    parts = _square_parts(s)
+    if not parts:
+        return None
+    a, b = parts
+    sign = _OWN_BRACKET[m["id"]]
+    try:
+        A, B = sp.sympify(a), sp.sympify(b)
+    except (sp.SympifyError, TypeError):
+        return None
+    br = f"({a} {sign} {b})"
+    cross = A * B if sign == "+" else -A * B
+    full = _poly(sp.expand((A + B) ** 2 if sign == "+" else (A - B) ** 2))
+    n = (s.fw or 0) + 1
+    probe = f"Step {n} mein tumne {br}^2 ko kaise khola? Kya {br}^2 aur {br}{br} same hain?"
+    if sign == "+":
+        expl = (f"{br}^2 ka matlab hai {br}{br}. Isko kholo toh {_poly(A**2)} + {_poly(cross)} + {_poly(cross)} + "
+                f"{_poly(B**2)} = {full} aata hai. Beech wala {_poly(2 * cross)} hi chhoot gaya tha.")
+    else:
+        expl = (f"{br}^2 ka matlab hai {br}{br} = {full}. Beech wala {_poly(2 * cross)} zaroori hai; "
+                f"{_poly(A**2)} - {_poly(B**2)} toh ({a} - {b})({a} + {b}) hota hai, alag cheez.")
+    return {**m, "probe": probe, "explanation": expl}
+
+
 _OP_LABEL = [("square of a bracket", "opened the bracket"), ("roots read from factors", "read the roots from the factors"),
              ("distribution", "multiplied out the bracket"), ("square root", "took the square root"),
              ("nth term", "used the nth-term formula"), ("constant changed", "moved / worked out the numbers")]
@@ -608,6 +671,8 @@ def handle(s: Session, event: dict) -> dict:
     elif etype == "tap_step":
         s.transcript.append({"role": "student", "text": f"[tapped step {event.get('index', -1) + 1}]", "stage": s.stage})
     active = s.stage not in ("done", "teach_back")
+    if etype in ("submit_fix", "submit_final", "submit_twin") and text and _is_chat(text):
+        etype = "message"  # a sentence typed in a maths box is talk, not an attempt: route it like any message
     if text and FRUSTRATED.search(text):
         _bump(s, 0.75)
         if active:  # wants to quit: empathy first, then the smallest possible next step
@@ -622,6 +687,9 @@ def handle(s: Session, event: dict) -> dict:
     if etype == "message" and text:
         if ANSWER_BEG.search(text) and s.stage not in ("done",):
             return _answer_beg(s, text)
+        if active and CLARIFY.search(text) and _is_chat(text):
+            # while locating, "which line?" gets a way to check lines, never the answer
+            return _answer_question(s, text) if s.stage == "locate" else _side_chat(s, text)
         if active and QUESTION.search(text) and not IDK.search(text):
             _log(s, "Asked a question", "question")
             return _answer_question(s, text)
@@ -637,6 +705,8 @@ def handle(s: Session, event: dict) -> dict:
             if mref:
                 etype, event = "tap_step", {"index": int(mref.group(1) or mref.group(2)) - 1}
         elif s.stage in ("fix", "final", "twin"):
+            if _is_chat(text):  # talking to Bhaiya, not answering: reply in context, don't count an attempt
+                return _side_chat(s, text)
             etype = {"fix": "submit_fix", "final": "submit_final", "twin": "submit_twin"}[s.stage]
         elif s.stage == "plug":
             etype = "message"
@@ -682,6 +752,46 @@ def _answer_question(s: Session, text: str) -> dict:
                "concept_note": concept}, student=text)
     return _reply(s, msg, ui)
 
+
+
+def _side_chat(s: Session, text: str) -> dict:
+    """The student wrote a sentence instead of maths (a doubt, "which problem?", "i mean the main one").
+    Answer it using the conversation so far, then restate the task concretely. Never counts as an attempt."""
+    s.path.append("side_chat")
+    _log(s, "Asked about the task", "question")
+    ui = s.last_ui or _ui(s, s.stage, **_stage_extras(s))
+    n = (s.fw or 0) + 1
+    broken = s.steps[s.fw] if s.fw is not None else ""
+    before = s.steps[s.fw - 1] if s.fw else s.question
+    recent = [f"{t['role']}: {t['text']}" for t in s.transcript[-7:-1]]
+    facts = {"task_now": _TASK.get(s.stage, "continue"), "original_question": s.question,
+             "recent_conversation": " | ".join(recent) or "(start)"}
+    if s.stage == "twin" and (tw := _twin(s)):
+        facts["warm_up_question"] = tw["question"]
+        template = (f"Saaf kar deta hoon 🙂 Abhi hum ek chhota warm-up kar rahe hain: {tw['question']} "
+                    f"Ise solve karke answer neeche likho. Phir isi idea se tumhare main question ({s.question}) "
+                    f"ka step {n} theek karenge.")
+    elif s.stage == "fix":
+        facts.update(step_number=n, broken_line=broken, line_before=before)
+        template = (f"Haan, tumhare main question ki baat hai: {s.question} 🙂 Uska step {n} yeh tha: \"{broken}\". "
+                    f"Usse pehle wali line: \"{before}\". Bas step {n} ko sahi karke maths mein likho (powers ke "
+                    "liye ^ use karo).")
+    elif s.stage == "explain":
+        facts.update(step_number=n, broken_line=broken, line_before=before)
+        template = (f"Saaf kar deta hoon 🙂 Tumhare main question ({s.question}) ka step {n} yeh hai: \"{broken}\". "
+                    f"Pichli line thi: \"{before}\". Batao, in dono ke beech kya galat hua?")
+    elif s.stage != "final":  # plug / choice: the widget is on screen
+        template = f"Saaf kar deta hoon 🙂 Abhi ka kaam: {_TASK_HI.get(s.stage, 'aage badho')}."
+    else:
+        facts.update(step_number=n)
+        template = (f"Haan, main question hi: {s.question} 🙂 Step {n} tum sahi kar chuke ho. Wahan se aage solve "
+                    "karo aur final answer likho, jaise: x = ... or x = ...")
+    msg = say(s, "The student typed a sentence instead of maths. Use the recent conversation to understand what "
+                 "they mean (often: which problem or which line to work on, or what to type). Answer that in one "
+                 "or two short lines, then restate the task concretely using the facts (quote the exact line when "
+                 "relevant). Do not write the corrected step or the final answer.",
+              template, facts, student=text)
+    return _reply(s, msg, ui)
 
 _TASK_HI = {
     "explain": "ab apne shabdon mein batao us step mein kya galat hua",
@@ -812,9 +922,10 @@ def _locate(s: Session, etype: str, event: dict, text: str) -> dict:
         _bump(s, 1.0)
         s.hint_level += 1
         return _locate_hint(s, "The student does not know.", "Koi baat nahi! Main thoda help karta hoon.")
-    msg = say(s, "The student wrote something that isn't a step choice. Gently ask them to tap the step they think "
-                 "is wrong, or press 'Pata nahi'.", "Kisi ek step par tap karo jo tumhe galat lagta hai — "
-                                                    "ya 'Pata nahi' dabao, main hint dunga.", student=text)
+    msg = say(s, "The student wrote a message instead of tapping a step. Reply to what they actually said in one "
+                 "short line (never say which step is wrong), then ask them to tap the step they suspect, or press "
+                 "'Pata nahi' for a hint.", "Kisi ek step par tap karo jo tumhe galat lagta hai — "
+                                            "ya 'Pata nahi' dabao, main hint dunga.", student=text)
     return _reply(s, msg, _ui(s, "locate"))
 
 
@@ -896,7 +1007,7 @@ def _next_scaffold(s: Session, partial: bool, student: str = "", missing: str = 
                              "Tell them they can test either with small numbers.",
                       lead + "Chalo isse aasaan banate hain: neeche do rules hain. Inmein se sach kaunsa hai? "
                              "Chahe toh chhote numbers daal ke check karo.",
-                      {"step_with_the_mistake": s.steps[s.fw] if s.fw is not None else ""}, student=student)
+                      {"broken_line": s.steps[s.fw] if s.fw is not None else ""}, student=student)
             return _reply(s, msg, _ui(s, "choice", options=_public_options(s)))
         if nxt == "plug" and (w := _plug_widget(s)):
             s.used.append("plug")
@@ -1007,9 +1118,33 @@ def _plug(s: Session, etype: str, event: dict, text: str) -> dict:
     if etype == "idk":
         _bump(s, 0.75)
         return _next_scaffold(s, partial=False, student=text)
+    if text:
+        return _typed_instead(s, event, text)
     msg = say(s, "Ask the student to use the number widget: type values and press Check.",
               "Upar numbers daal ke 'Check' dabao — dekhte hain kya hota hai!", student=text)
     return _reply(s, msg, _ui(s, "plug", widget=w))
+
+
+def _typed_instead(s: Session, event: dict, text: str) -> dict:
+    """The student typed instead of using the widget on screen (numbers / two rules). A correct new line is a fix;
+    the right idea in words moves them on; anything else gets a reply in context, never the same canned line."""
+    if not _is_chat(text):
+        res = checker.check_text_step(text, s.truth)
+        if res["status"] in ("ok", "unverifiable") and not _same_as_previous(s, text):
+            s.stage = "fix"
+            return _fix(s, "submit_fix", event, text)
+        return _side_chat(s, text)
+    j = judge(s, f"Student's step {s.fw + 1}: '{s.steps[s.fw]}' (previous: '{s.diag.get('prev')}'). "
+                 f"Known mistake: {s.m['description']}", f"{s.m['rule']}. {s.m['description']}", text)
+    if j.verdict == "correct":
+        _log(s, "Explained what went wrong", "correct")
+        _bump(s, -0.5)
+        s.stage = "fix"
+        msg = say(s, "The student explained the mistake correctly in their own words. Praise it in one line, then "
+                     f"ask them to rewrite step {s.fw + 1} correctly.",
+                  f"Wah, bilkul yahi baat hai! 💡 Ab step {s.fw + 1} ko sahi karke likho.", student=text)
+        return _reply(s, msg, _ui(s, "fix", fix_step=s.fw))
+    return _side_chat(s, text)
 
 
 # ----------------------------------------------------------------- choice ---
@@ -1043,7 +1178,9 @@ def _choice(s: Session, etype: str, event: dict, text: str) -> dict:
     if etype == "idk":
         _bump(s, 0.75)
         return _next_scaffold(s, partial=False, student=text)
-    return _reply(s, "Neeche dono mein se ek par tap karo 🙂", _ui(s, "choice", options=_public_options(s)))
+    if text:
+        return _typed_instead(s, event, text)
+    return _reply(s, _tr(s, "Neeche dono mein se ek par tap karo 🙂"), _ui(s, "choice", options=_public_options(s)))
 
 
 # ------------------------------------------------------------------- twin ---
@@ -1052,8 +1189,10 @@ def _twin_stage(s: Session, etype: str, event: dict, text: str) -> dict:
     tw = _twin(s)
     assert tw is not None and s.twin_truth is not None
     if etype == "submit_twin" and text:
-        s.attempts["twin"] += 1
         res = checker.check_text_step(text, s.twin_truth)
+        if res["status"] == "unparseable":
+            return _reply(s, _tr(s, "Yeh answer padh nahi paaya 🤔 Aise likho: x = ... or x = ..."), _ui(s, "twin", twin=tw))
+        s.attempts["twin"] += 1
         _log(s, "Solved the warm-up question", "correct" if res["is_final_answer"] else "wrong")
         if res["is_final_answer"]:
             _bump(s, -0.5)
@@ -1126,8 +1265,9 @@ def _fix(s: Session, etype: str, event: dict, text: str) -> dict:
         s.attempts["fix"] += 1
         res = checker.check_text_step(text, s.truth)
         if res["status"] == "unparseable":
-            return _reply(s, "Yeh samajh nahi aaya 🤔 Aise likho, jaise: x^2 + 6x + 9 = 49",
-                          _ui(s, "fix", fix_step=s.fw))
+            s.attempts["fix"] -= 1  # a typo is not a wrong attempt
+            return _reply(s, _tr(s, "Yeh line padh nahi paaya 🤔 Sirf maths likho, jaise: x^2 + 5x = 14 "
+                                         "(power ke liye ^)."), _ui(s, "fix", fix_step=s.fw))
         if res["status"] not in ("ok", "unverifiable") and _repeats_mistake(s, text):
             # Same wrong line again: the old rule is still in their head. More of the same hint won't help;
             # show the two rules side by side (or test it, if that hasn't been tried).
@@ -1185,7 +1325,8 @@ def _final(s: Session, etype: str, event: dict, text: str) -> dict:
             ok = checker.check_answer(st, s.truth)
             status, reason, _ = checker.check_step(st, s.truth)
         except MathParseError:
-            return _reply(s, "Answer aise likho: x = 4 or x = -10", _ui(s, "final"))
+            s.attempts["final"] -= 1
+            return _reply(s, _tr(s, "Answer aise likho: x = ... or x = ..."), _ui(s, "final"))
         if ok:
             _log(s, "Reached the final answer", "correct")
             return _to_teach_back(s, text, "The student reached the correct final answer.")

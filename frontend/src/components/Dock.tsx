@@ -132,6 +132,9 @@ function SummaryCard({ s, onRestart, onReport }: { s: Summary; onRestart: () => 
 
 export default function Dock({ ui, steps, busy, t, onEvent, onRestart, onReport }: Props) {
   const fixIdx = ui.fix_step ?? ui.highlight ?? null;
+  // Tap-only modes still need a way to talk: a student who is lost must be able to say so.
+  const [askIn, setAskIn] = useState<string | null>(null);
+  const tapOnly = ui.mode === "locate" || ui.mode === "plug" || ui.mode === "choice";
 
   // Every mode is the same shape: a one-line instruction (with the hint button beside it) and one control.
   let label: React.ReactNode = null;
@@ -249,6 +252,16 @@ export default function Dock({ ui, steps, busy, t, onEvent, onRestart, onReport 
           </div>
         )}
         {content}
+        {tapOnly && (askIn === ui.mode ? (
+          <div className="ask-row">
+            <Compose placeholder={t.askPh} submitLabel={t.send} busy={busy}
+              onSubmit={(x) => { setAskIn(null); onEvent({ type: "message", text: x }, x); }} />
+          </div>
+        ) : (
+          <button type="button" className="ask-link" disabled={busy} onClick={() => setAskIn(ui.mode)}>
+            <Pencil size={14} /> {t.askDoubt}
+          </button>
+        ))}
       </div>
     </div>
   );

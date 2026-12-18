@@ -115,7 +115,7 @@ def read_text(body: TextIn) -> dict:
 def examples() -> list[dict]:
     import json
 
-    return json.loads((config.DATA_DIR / "examples.json").read_text())
+    return [e for e in json.loads((config.DATA_DIR / "examples.json").read_text()) if not e.get("hidden")]
 
 
 @app.post("/api/session")

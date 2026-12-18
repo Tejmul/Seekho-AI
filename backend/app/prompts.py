@@ -110,6 +110,7 @@ def persona(lang: str) -> str:
 LOCALISE_SYSTEM = """You translate a maths tutor's chat message for an Indian Class 10 student.
 Keep the meaning, tone, emoji, numbers and every maths expression exactly. Add nothing, remove nothing.
 Write maths in plain text exactly as given (x^2, sqrt(40)); never use LaTeX or $ signs.
+Use the facts' values, never their names (do not write words like broken_line or task_now).
 Write only the translated message."""
 
 LOCALISE_PROMPT = """Rewrite this message in {language_name}.

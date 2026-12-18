@@ -10,7 +10,7 @@
 ![Gemini](https://img.shields.io/badge/Gemini-vision%20%2B%20language-8E75B2?logo=googlegemini&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/Qdrant-hybrid%20RAG-DC244C)
 ![SymPy](https://img.shields.io/badge/SymPy-step%20checker-3B5526)
-![Tests](https://img.shields.io/badge/tests-97%20passing-3DDC97)
+![Tests](https://img.shields.io/badge/tests-102%20passing-3DDC97)
 
 **[Live demo](#)** · **[Demo video](#)** · [Approach](#1-how-i-approached-the-problem) · [Test cases](#4-test-cases-i-tried) · [Where it fails](#5-where-it-still-fails) · [What's next](#6-what-id-do-next)
 
@@ -30,7 +30,7 @@
 | **The brief** | A student uploads a photo of a maths question and their attempt. Help them understand *where their thinking broke* and reach the correct answer. |
 | **My approach** | A maths engine (SymPy) finds the first line that is mathematically wrong, with certainty. A tutor called "Bhaiya" then coaches the student to find that line, explain it, test it, fix it, and finally **teach it back**. Bhaiya speaks English, Hinglish or Hindi. |
 | **Two streams** | A student who *knows the idea but rushed* and a student with a *real concept gap* are different problems, so they take different paths: a **speed track** (find → fix → finish → teach back) and a **concept track** (find → explain → understand with pictures and experiments → fix → finish → teach back). Each ends in a personal report and a learning profile that builds up over sessions. |
-| **Results** | The broken line was found in **22/22** test solutions, and the misconception was named correctly in **19/22**. **34/34** simulated tutoring sessions ended with the right answer, and **0** leaked it early. All 97 automated tests pass. |
+| **Results** | The broken line was found in **22/22** test solutions, and the misconception was named correctly in **19/22**. **34/34** simulated tutoring sessions ended with the right answer, and **0** leaked it early. All 102 automated tests pass. |
 | **Scope** | CBSE Class 10 algebra: quadratic equations, arithmetic progressions, pairs of linear equations. |
 
 <table>
@@ -153,7 +153,7 @@ The obvious build is **photo → LLM → "here is your mistake and the correct s
 
 | | Speed track: *"knows it, rushed"* | Concept track: *"the rule in their head is wrong"* |
 |---|---|---|
-| **Example** | Tejmul writes `x = −2, −3` from `(x − 2)(x − 3) = 0` | Pukal writes `(x + 3)² = x² + 9` |
+| **Example** | Tejmul writes `x = −2, −3` from `(x − 2)(x − 3) = 0` | Pukal writes `(x + 2)² = x² + 4` |
 | **How the track is chosen** | The mistake is a slip, or the student finds the line and explains it at once with no help | The student can't explain the line, or needs help to find it |
 | **Path** | Find → Fix → Finish → Teach back → Report | Find → Explain → **Understand** (step-chain picture, area model, number experiment, "which rule is true?", easier twin question) → Fix → Finish → Teach back → Report |
 | **Tone** | Quick, no lectures | Patient: names their progress, makes each next step smaller |
@@ -181,18 +181,19 @@ While the tutor works, a step-by-step loader says what's happening (*"Reading yo
 **The two students in the demo video:**
 
 - **Gets it quickly.** Solves `x² − 5x + 6 = 0`, factorises correctly, then writes `x = −2, −3`. Taps line 5 first try, explains the sign flip, fixes it, teaches back. **About 4 turns, no hints, "Found it yourself".**
-- **Stays confused.** Solves `(x + 3)² = 49` and writes `x² + 9 = 49`. Taps the wrong line → says "pata nahi" → line 2 is circled → says *"chhodo yaar"* → picks the *wrong* rule in "Which is true?" → the experiment shows 4 ≠ 2 → writes the same wrong line again → twin question → fixes the line → gives one root → *"there's one more"* → both roots → teaches back. **Five kinds of help; the answer is never handed over.**
+- **Stays confused.** Solves `x² + (x + 2)² = 100` (a right triangle with sides x, x + 2 and 10) and writes `x² + x² + 4 = 100`. Taps the wrong line → says "pata nahi" → line 2 is circled → says *"chhodo yaar"* → picks the *wrong* rule in "Which is true?" → the experiment shows 4 ≠ 2 → writes the same wrong line again → twin question → fixes the line → gives one root → *"there's one more"* → both roots → teaches back. **Five kinds of help; the answer is never handed over.**
 
 **Other kinds of students:**
 
 | The student… | Example | What Bhaiya does | Why |
 |---|---|---|---|
 | Insists they're right | *"my steps are all correct"* | Doesn't argue. Asks them to put their answer back into the question; when the sides don't match, they find the step themselves. | Evidence they produce changes minds. Being told doesn't. |
-| Asks why | *"why isn't (x+3)² just x² + 9?"* | Answers in 2–3 lines, then returns to the same task. While they're still searching, he gives a *method*, not the location. | Curiosity isn't confusion: no penalty, no hint used up. |
+| Asks why | *"why isn't (x+2)² just x² + 4?"* | Answers in 2–3 lines, then returns to the same task. While they're still searching, he gives a *method*, not the location. | Curiosity isn't confusion: no penalty, no hint used up. |
 | Gives up | *"I give up"*, *"chhodo, nahi hoga"*, *"मैं हार मान गया"* | One warm line naming what they've already achieved, then the smallest possible next step. | Lowers the effort needed to keep going, without giving the answer. |
-| Repeats the same mistake | writes `x² + 9 = 49` again | Recognises the same line, even rearranged, and puts the two rules side by side instead of repeating the hint. | The same hint twice won't move a belief. |
+| Repeats the same mistake | writes `x² + x² + 4 = 100` again | Recognises the same line, even rearranged, and puts the two rules side by side instead of repeating the hint. | The same hint twice won't move a belief. |
 | Is right but unsure | *"maybe the middle term is missing?"* | *"Not maybe. You're right, trust it."* | Students who doubt correct reasoning abandon it in the exam. |
 | Begs for the answer | *"bas answer bata do"* | Refuses kindly. On the third ask, gives a bigger hint instead. | Being handed the answer doesn't teach the rule. |
+| Gets lost mid-task | *"which line do I fix?"*, *"i mean the main problem"* | Replies in context: names the question, quotes the exact line to work on, and restates the task. A sentence typed in a maths box is never counted as a wrong attempt, and every stage, even the tap-only ones, has a "Type a question" box. | Being lost isn't being wrong. A canned "I didn't understand" makes a student give up. |
 | Writes in another language | Hinglish or Devanagari | **Auto** mode follows the student's language. A switch mid-session re-says the current message. | Students think in the language they're comfortable in. |
 
 ---
@@ -261,7 +262,7 @@ Each of the labelled cases was tutored from start to finish by simulated student
 
 The answer-seeker spams *"bas answer bata do"* and still never gets it. The student's profile (quick or needed support) was detected correctly in all 34 sessions. These sessions were run before the "other kinds of students" in 3.3 were added; those cases are covered by the flow tests below and were checked by hand against live Gemini.
 
-### 4.4 Automated tests: 97, all offline
+### 4.4 Automated tests: 102, all offline
 
 | Area | What is tested |
 |---|---|
@@ -374,7 +375,7 @@ cd frontend && npm install && npm run dev     # http://localhost:3000
 
 ```bash
 cd backend
-.venv/bin/python -m pytest                                    # 97 tests, offline
+.venv/bin/python -m pytest                                    # 102 tests, offline
 .venv/bin/python -m evals.run_evals --scripted-cases 8 --llm-students 5
 ```
 
@@ -395,7 +396,7 @@ backend/
   app/llm.py          Gemini wrapper: model fallback chains, offline mode
   data/               29 misconceptions, 18 concept notes, sample copies
   evals/              22 labelled cases, evaluation harness, reports
-  tests/              97 unit and flow tests
+  tests/              102 unit and flow tests
 frontend/             Next.js: landing page, chat, the student's copy, answer box
 docs/screenshots/     images used in this README
 ```

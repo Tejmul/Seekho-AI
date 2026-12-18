@@ -96,9 +96,12 @@ export default function Home() {
   async function onTyped() {
     const steps = typedSteps.split("\n").map((s) => s.trim()).filter(Boolean);
     if (!question.trim() || !steps.length) { setError("Write the question and at least one line of your working."); return; }
+    // Typed working needs no "here's what I read" screen: the student just wrote it. One click, one request.
     setError(""); setIntro({ kind: "text", title: question.trim(), lines: steps }); setPhase("reading");
     try {
-      setRead(await api.readText(question, steps)); setPhase("confirm");
+      const ready = await api.readText(question, steps);
+      const first = await api.start(ready, langChoice, name.trim());
+      setRead(ready); setTurn(first); setMsgs(first.messages.map((m) => ({ role: "tutor", text: m.text, visual: m.visual }))); setPhase("tutor");
     } catch (e) {
       setError((e as Error).message); setPhase("home");
     }
@@ -196,7 +199,7 @@ export default function Home() {
 
       {phase === "landing" && (
         <Landing onStart={() => restart("home")}
-          onExample={() => { const ex = examples.find((e) => e.id === "quad-square-sum") ?? examples[0]; if (ex) pickSample(ex); else restart("home"); }} />
+          onExample={() => { const ex = examples.find((e) => e.id === "quad-two-squares") ?? examples[0]; if (ex) pickSample(ex); else restart("home"); }} />
       )}
 
       {/* ------------------------------------------------------------ start screen */}
@@ -228,12 +231,12 @@ export default function Home() {
               <>
                 <div className="field">
                   <label htmlFor="tq">Question</label>
-                  <input id="tq" className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Solve: (x + 3)^2 = 49" />
+                  <input id="tq" className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Solve: x^2 + (x + 2)^2 = 100" />
                 </div>
                 <div className="field">
                   <label htmlFor="ts">Your working, one step per line</label>
                   <textarea id="ts" className="textarea handin" rows={4} value={typedSteps} onChange={(e) => setTypedSteps(e.target.value)}
-                    placeholder={"(x + 3)^2 = 49\nx^2 + 9 = 49\nx^2 = 40"} />
+                    placeholder={"x^2 + (x + 2)^2 = 100\nx^2 + x^2 + 4 = 100\n2x^2 = 96"} />
                 </div>
                 <div className="composer-actions">
                   <button className="btn" onClick={onTyped}><Check size={18} /> Check my working</button>
@@ -287,7 +290,7 @@ export default function Home() {
               {phase === "reading" && (
                 <Thinking stages={intro?.kind === "photo"
                   ? ["Looking at your photo", "Copying every line exactly, mistakes included", "Understanding the question", "Almost ready"]
-                  : ["Reading your working", "Understanding the question", "Almost ready"]} />
+                  : ["Solving the question myself", "Checking each of your lines", "Finding where your thinking broke", "Getting Bhaiya ready"]} />
               )}
 
               {phase === "confirm" && read && (
@@ -324,10 +327,10 @@ export default function Home() {
                 : <div key={i} className="msg student"><div className="bubble">{prettyText(m.text)}</div></div>)}
 
               {phase === "confirm" && busy && (
-                <Thinking stages={["Reading your question", "Solving it myself, so I know the right answer", "Checking each of your lines",
+                <Thinking stages={["Solving it myself, so I know the right answer", "Checking each of your lines",
                   "Finding where your thinking broke", "Getting Bhaiya ready"]} />
               )}
-              {phase === "tutor" && busy && <Thinking every={1800} stages={["Reading your answer", "Checking it", "Bhaiya is writing"]} />}
+              {phase === "tutor" && busy && <Thinking every={1800} stages={["Checking your answer", "Bhaiya is writing"]} />}
               {error && <div className="error" role="alert">{error}</div>}
             </div>
 

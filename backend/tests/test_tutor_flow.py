@@ -314,3 +314,63 @@ def test_concept_gap_student_gets_a_concept_verdict(api):
     r = send(api, sid, type="message", text="pata nahi")
     coach = r["ui"]["summary"]["report"]["coach"]
     assert coach["type"] == "concept" and coach["headline"].startswith("Pukal, your arithmetic is fine")
+
+
+def _to_fix(api):
+    sid = _to_explain(api)
+    r = send(api, sid, type="message", text="(a+b)^2 = a^2 + 2ab + b^2, the middle term 6x got dropped")
+    assert r["ui"]["mode"] == "fix"
+    return sid, r
+
+
+@pytest.mark.parametrize("texts", [
+    ["which problem should i solve", "i mean the main problem"],
+    ["kaunsi line likhni hai bhaiya"],
+])
+def test_a_sentence_in_the_maths_box_gets_a_reply_in_context(api, texts):
+    sid, r0 = _to_fix(api)
+    before = r0["state"]["attempts"]["fix"] if "attempts" in r0["state"] else None
+    for t in texts:
+        r = send(api, sid, type="submit_fix", text=t)
+        assert r["ui"]["mode"] == "fix"
+        reply = r["messages"][0]["text"]
+        assert "samajh nahi aaya" not in reply and "6x + 9 = 49" not in reply.replace("^2", "²").replace("²", "^2")
+        assert "side_chat" in r["state"]["path"]
+    if before is not None:
+        assert r["state"]["attempts"]["fix"] == before   # talking is not a wrong attempt
+    r = send(api, sid, type="submit_fix", text="x^2 + 6x + 9 = 49")   # maths still goes to the checker
+    assert r["ui"]["mode"] in ("final", "teach_back")
+
+
+def test_maths_answers_are_not_mistaken_for_chat():
+    from app.tutor import _is_chat
+    assert not _is_chat("x = 4 or x = -10")
+    assert not _is_chat("x^2 + 6x + 9 = 49")
+    assert not _is_chat("x = sqrt(49) - 3")
+    assert _is_chat("i mean the main problem")
+    assert _is_chat("pata nahi yaar")
+
+
+def test_two_squares_example_speaks_about_the_students_own_bracket(api):
+    r = start(api, "quad-two-squares")
+    sid = r["session_id"]
+    assert r["state"]["diagnosis"]["misconception"] == "Q-SQUARE-SUM"
+    assert r["state"]["diagnosis"]["first_wrong_step"] == 2
+    r = send(api, sid, type="tap_step", index=1)
+    assert r["ui"]["mode"] == "explain" and "(x + 2)^2" in r["messages"][0]["text"] and "x+3" not in r["messages"][0]["text"]
+    r = send(api, sid, type="visual")
+    v = r["messages"][0]["visual"]
+    assert v["kind"] == "area" and v["b"] == "2"
+    r = send(api, sid, type="message", text="which line am i supposed to fix?")   # talk, not maths: stays put
+    assert r["ui"]["mode"] == "explain"
+    r = send(api, sid, type="message", text="(x+2)^2 = x^2 + 4x + 4, the middle term 2ab = 4x got dropped")
+    assert r["ui"]["mode"] == "fix"
+    r = send(api, sid, type="submit_fix", text="x^2 + x^2 + 4x + 4 = 100")
+    assert r["ui"]["mode"] == "final"
+    r = send(api, sid, type="submit_final", text="x = 6 or x = -8")
+    assert r["ui"]["mode"] == "teach_back"
+
+
+def test_hidden_examples_stay_off_the_home_screen(api):
+    ids = [e["id"] for e in api.get("/api/examples").json()]
+    assert "quad-two-squares" in ids and "quad-square-sum" not in ids

@@ -93,7 +93,7 @@
    "roots have opposite sign",
    "factorisation correct but answer wrong"
   ],
-  "probe": "x = -2 ko original equation mein daal ke dekho. 0 aata hai?",
+  "probe": "{wrong} ko original equation mein daal ke dekho. 0 aata hai?",
   "counterexample": null,
   "twin": {
    "question": "Solve: (x-4)(x+1) = 0",
@@ -202,15 +202,19 @@
   "why": "The rule 'if AB = 0 then A = 0 or B = 0' only works for zero. 2 x 3 = 6 but neither factor is 6.",
   "signals": [
    "(x-2)(x-3) = 6 then x - 2 = 6",
-   "factor equal to a non-zero number"
+   "factor equal to a non-zero number",
+   "x(x + 4) = 5 then x = 5 or x + 4 = 5",
+   "zero-product rule used when the product is not zero"
   ],
-  "probe": "Agar A × B = 6 hai, toh kya A ya B mein se ek 6 hona hi chahiye?",
+  "probe": "Agar A × B = {rhs} hai, toh kya A ya B mein se ek {rhs} hona hi chahiye?",
   "counterexample": {
    "left": "2*3",
    "right": "6",
    "vars": {},
    "prompt": "2 × 3 = 6, par na 2 = 6 hai na 3 = 6. Zero ke saath hi yeh rule chalta hai.",
-   "expect": "equal"
+   "expect": "equal",
+   "own_line": true,
+   "after": "Matlab factor ko {rhs} ke barabar rakhne se product {rhs} nahi banta. Yeh trick sirf 0 ke saath chalti hai: A × B = 0 ho, tabhi A = 0 ya B = 0."
   },
   "twin": {
    "question": "Solve: x(x-1) = 2",
@@ -227,7 +231,11 @@
   "explanation": "Pehle sab terms ek side laao taaki right side 0 ho jaaye, phir factorise karo. Tabhi har factor = 0 rakh sakte ho.",
   "rule": "Make one side 0 before using 'each factor = 0'",
   "teach_back": "(x-1)(x-4) = 10, toh x - 1 = 10 ya x - 4 = 10.",
-  "teach_back_key": "the rule only works when the product is 0; expand and move 10 across first"
+  "teach_back_key": "the rule only works when the product is 0; expand and move 10 across first",
+  "choice": {
+   "wrong": "If A × B = {rhs}, then A = {rhs} or B = {rhs}",
+   "right": "Only when A × B = 0 can we say A = 0 or B = 0"
+  }
  },
  {
   "id": "Q-SPLIT-MIDDLE",

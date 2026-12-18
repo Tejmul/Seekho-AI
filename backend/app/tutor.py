@@ -153,6 +153,14 @@ class Session:
             if "_own_m" not in self.diag:
                 self.diag["_own_m"] = _own_bracket(self, m)
             return self.diag["_own_m"] or m
+        if "{" in m.get("probe", ""):  # "A × B = {rhs}", "{wrong} ko daal ke dekho": in the student's own numbers
+            if "_own_m" not in self.diag:
+                r = _prev_relation(self)
+                var = self.truth.univariate
+                self.diag["_own_m"] = {**m, "probe": m["probe"].format(
+                    rhs=sp.sstr(r.rhs) if r is not None and r.rhs != 0 else "6",
+                    wrong=f"{var} = {_student_value(self, var)}" if var is not None else "Apna answer")}
+            return self.diag["_own_m"]
         return m
 
     @property
@@ -297,8 +305,33 @@ def _heuristic_judge(key: str, answer: str) -> Judgement:
 
 # ---------------------------------------------------------------- widgets ---
 
+def _prev_relation(s: Session):
+    """The (single) equation on the line before the mistake, e.g. x(x + 4) = 5."""
+    try:
+        st = checker.parse_step(s.diag.get("prev") or "")
+    except MathParseError:
+        return None
+    r = st.relations[0] if len(st.relations) == 1 else None
+    return r if r is not None and r.lhs is not None else None
+
+
+def _own_line_widget(s: Session, ce: dict) -> dict | None:
+    """Test the student's own answer on their own line: x = 5 in x(x + 4) = 5 gives 45, not 5."""
+    r, var = _prev_relation(s), s.truth.univariate
+    if r is None or var is None or r.rhs == 0:
+        return None
+    v = _student_value(s, var)
+    rhs = sp.sstr(r.rhs)
+    line = s.diag.get("prev")
+    return {"left": sp.sstr(r.lhs), "right": rhs, "vars": {str(var): v},
+            "prompt": f"Tumne {var} = {v} nikala. Apni hi line {line} mein {var} = {v} daal ke dekho: left side {rhs} aata hai?",
+            "expect": "differ", "source": "own_line", "after": ce.get("after", "").format(rhs=rhs)}
+
+
 def _plug_widget(s: Session) -> dict | None:
     ce = s.m.get("counterexample")
+    if ce and ce.get("own_line") and (w := _own_line_widget(s, ce)):
+        return w
     if ce:
         return {"left": ce["left"], "right": ce["right"], "vars": ce["vars"], "prompt": ce["prompt"],
                 "expect": ce.get("expect", "differ"), "source": "misconception"}
@@ -354,6 +387,8 @@ def _choice_options(s: Session) -> list[dict] | None:
     recalling, so this is the step for a student who can't produce an answer yet (or is giving up)."""
     wrong = (s.m.get("pattern") or "").strip()
     right = re.split(r"\.\s|;\s*|,\s*not\b", s.m.get("rule") or "")[0].strip().rstrip(".")
+    if (c := s.m.get("choice")) and (r := _prev_relation(s)) is not None:  # plain-words options, in their numbers
+        wrong, right = (c["wrong"].format(rhs=sp.sstr(r.rhs)), c["right"].format(rhs=sp.sstr(r.rhs)))
     if s.kind == "misread" or "=" not in wrong or "=" not in right or s.m.get("id", "").startswith("GEN-"):
         return None
     opts = [(wrong, False), (right, True)]
@@ -1095,7 +1130,15 @@ def _plug(s: Session, etype: str, event: dict, text: str) -> dict:
                       " Ab batao, kaunse step par? Tap karo 🔍", {"left_value": left, "right_value": right})
             return _reply(s, msg, _ui(s, "locate"), {"plug_result": result})
         s.stage = "fix"
-        if w["source"] == "substitute_back":
+        if w["source"] == "own_line" and not same:
+            var, v = next(iter(values.items()))
+            v = int(v) if float(v).is_integer() else v
+            instr = (f"The student put their own answer {var} = {v} into their own line {s.diag.get('prev')}: the left "
+                     f"side came to {left}, not {right}. Make the point: {w['after']} Then ask them to rewrite step "
+                     f"{s.fw + 1} correctly.")
+            tmpl = (f"Dekha? {var} = {v} daalne par left side {left} aata hai, {right} nahi! {w['after']} "
+                    f"Ab step {s.fw + 1} sahi karke likho.")
+        elif w["source"] == "substitute_back":
             instr = ("The student substituted their answer back. Left side and right side are "
                      f"{'equal' if same else 'NOT equal'} ({left} vs {right}). React, then ask them to find and fix "
                      f"the step where it broke (step {s.fw + 1}).")

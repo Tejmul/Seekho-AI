@@ -16,7 +16,7 @@ export interface ReadResult {
   legibility?: string;
 }
 
-export interface Example extends ReadResult { id: string; label: string }
+export interface Example extends ReadResult { id: string; label: string; tag?: string }
 
 export interface PlugWidget {
   left: string; right: string; vars: Record<string, number>; prompt: string;

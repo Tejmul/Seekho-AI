@@ -373,4 +373,42 @@ def test_two_squares_example_speaks_about_the_students_own_bracket(api):
 
 def test_hidden_examples_stay_off_the_home_screen(api):
     ids = [e["id"] for e in api.get("/api/examples").json()]
-    assert "quad-two-squares" in ids and "quad-square-sum" not in ids
+    assert ids[:2] == ["demo-speed", "demo-concept"] and "quad-square-sum" not in ids and "quad-two-squares" not in ids
+
+
+def test_demo_quick_student_slips_on_the_signs(api):
+    r = api.post("/api/session", json={**_payload("demo-speed"), "name": "Tejmul"}).json()
+    sid = r["session_id"]
+    assert r["state"]["diagnosis"]["misconception"] == "Q-ROOT-SIGN" and r["state"]["diagnosis"]["first_wrong_step"] == 5
+    r = send(api, sid, type="tap_step", index=4)
+    if r["ui"]["mode"] == "explain":
+        r = send(api, sid, type="message", text="I forgot to flip the signs: x + 5 = 0 gives x = -5 and x - 1 = 0 gives x = 1")
+    assert r["ui"]["mode"] == "fix"
+    r = send(api, sid, type="submit_fix", text="x = -5 or x = 1")
+    assert r["ui"]["mode"] == "teach_back"
+
+
+def test_demo_concept_student_tests_their_own_answer_on_their_own_line(api):
+    r = api.post("/api/session", json={**_payload("demo-concept"), "name": "Pukal"}).json()
+    sid = r["session_id"]
+    assert r["state"]["diagnosis"]["misconception"] == "Q-ZERO-PRODUCT-NONZERO"
+    assert r["state"]["diagnosis"]["first_wrong_step"] == 4
+    r = send(api, sid, type="tap_step", index=3)
+    assert r["ui"]["mode"] == "explain"
+    r = send(api, sid, type="message", text="pata nahi")
+    assert r["ui"]["mode"] == "plug"
+    w = r["ui"]["widget"]
+    assert w["source"] == "own_line" and w["vars"] == {"x": 5} and w["right"] == "5"
+    r = send(api, sid, type="plug", values=w["vars"])
+    assert r["plug_result"]["left"] == "45" and not r["plug_result"]["same"] and r["ui"]["mode"] == "fix"
+    r = send(api, sid, type="submit_fix", text="x = 5 or x + 4 = 5")     # same belief again -> which rule is true?
+    assert r["ui"]["mode"] == "choice"
+    texts = {o["text"] for o in r["ui"]["options"]}
+    assert texts == {"If A × B = 5, then A = 5 or B = 5", "Only when A × B = 0 can we say A = 0 or B = 0"}
+    true = next(o for o in r["ui"]["options"] if "Only when" in o["text"])
+    r = send(api, sid, type="choose", option=true["id"])
+    assert r["ui"]["mode"] == "fix"
+    r = send(api, sid, type="submit_fix", text="(x + 5)(x - 1) = 0")
+    assert r["ui"]["mode"] == "final"
+    r = send(api, sid, type="submit_final", text="x = 1 or x = -5")
+    assert r["ui"]["mode"] == "teach_back"

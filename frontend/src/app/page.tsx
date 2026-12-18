@@ -199,7 +199,7 @@ export default function Home() {
 
       {phase === "landing" && (
         <Landing onStart={() => restart("home")}
-          onExample={() => { const ex = examples.find((e) => e.id === "quad-two-squares") ?? examples[0]; if (ex) pickSample(ex); else restart("home"); }} />
+          onExample={() => { const ex = examples.find((e) => e.id === "demo-concept") ?? examples[0]; if (ex) pickSample(ex); else restart("home"); }} />
       )}
 
       {/* ------------------------------------------------------------ start screen */}
@@ -231,12 +231,12 @@ export default function Home() {
               <>
                 <div className="field">
                   <label htmlFor="tq">Question</label>
-                  <input id="tq" className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Solve: x^2 + (x + 2)^2 = 100" />
+                  <input id="tq" className="input" value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Solve: x^2 + 4x - 5 = 0" />
                 </div>
                 <div className="field">
                   <label htmlFor="ts">Your working, one step per line</label>
                   <textarea id="ts" className="textarea handin" rows={4} value={typedSteps} onChange={(e) => setTypedSteps(e.target.value)}
-                    placeholder={"x^2 + (x + 2)^2 = 100\nx^2 + x^2 + 4 = 100\n2x^2 = 96"} />
+                    placeholder={"x^2 + 4x - 5 = 0\nx(x + 4) = 5\nx = 5 or x + 4 = 5"} />
                 </div>
                 <div className="composer-actions">
                   <button className="btn" onClick={onTyped}><Check size={18} /> Check my working</button>
@@ -251,7 +251,10 @@ export default function Home() {
               <span className="examples-label">Try an example</span>
               <div className="samples">
                 {examples.map((ex) => (
-                  <button key={ex.id} className="sample" onClick={() => pickSample(ex)}>{pretty(ex.question.replace(/^Solve:\s*/i, ""))}</button>
+                  <button key={ex.id} className="sample" onClick={() => pickSample(ex)}>
+                    {pretty(ex.question.replace(/^Solve:\s*/i, ""))}
+                    {ex.tag && <span className="sample-tag">{ex.tag}</span>}
+                  </button>
                 ))}
               </div>
             </div>

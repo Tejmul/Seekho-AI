@@ -94,8 +94,13 @@ def step_features(prev: str, broken: str) -> list[str]:
     if any(any(isinstance(q, sp.Mul) and any(isinstance(a, sp.Add) for a in q.args) for q in sp.preorder_traversal(e))
            for e in pe):
         feats.append("bracket multiplied out (distribution)")
-    if b.logic == "or" and len(p.relations) == 1 and any(isinstance(sp.factor(e), sp.Mul) for e in pe):
-        feats.append("roots read from factors, sign of roots")
+    if b.logic == "or" and len(p.relations) == 1 and p.relations[0].lhs is not None:
+        r0 = p.relations[0]
+        if r0.rhs != 0 and isinstance(sp.factor(r0.lhs), sp.Mul) and r0.lhs.free_symbols:
+            # x(x + 4) = 5 -> x = 5 or x + 4 = 5: "each factor = 0" used when the product is not zero
+            feats.append("factor equal to a non-zero number; product is not zero, zero-product rule misused")
+        elif any(isinstance(sp.factor(e), sp.Mul) for e in pe):
+            feats.append("roots read from factors, sign of roots")
     if any(e.has(sp.sqrt) for e in be) or "±" in broken or "sqrt" in broken:
         feats.append("square root taken, ± plus minus")
     if len(pe) == 1 and len(be) == 1:

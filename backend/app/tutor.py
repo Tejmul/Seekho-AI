@@ -106,6 +106,12 @@ def _is_chat(text: str) -> bool:
         return True
 
 
+class Explanation(BaseModel):
+    what_happened: str
+    why_wrong: str
+    remember: str
+
+
 class Judgement(BaseModel):
     verdict: Literal["correct", "partial", "incorrect"]
     missing: str = ""
@@ -139,6 +145,7 @@ class Session:
     mood: str = ""              # "frustrated" for the next message only: opens with empathy, shrinks the task
     choice: list[dict] | None = None  # the "which one is true?" options, with the answer kept server-side
     responses: list[dict] = field(default_factory=list)  # every answer, marked: the student's report card
+    corrected: str = ""  # the student's own corrected version of the broken line
     created: float = field(default_factory=time.time)
 
     # convenience
@@ -1323,6 +1330,7 @@ def _fix(s: Session, etype: str, event: dict, text: str) -> dict:
                                             "their head. Say so kindly in one line, with no blame.")
         if res["status"] in ("ok", "unverifiable") and not _same_as_previous(s, text):
             _log(s, "Fixed the broken line", "correct")
+            s.corrected = text
             _bump(s, -0.5)
             s.path.append("fixed_step")
             if s.fw is not None:
@@ -1601,6 +1609,47 @@ def _resources(s: Session) -> list[dict]:
     return out
 
 
+EXPLAIN_PROMPT = """Explain one student's mistake for their session report. The reader is a Class 10 student.
+
+Facts (all verified):
+{facts}
+
+Write three parts, in plain English, using the student's own lines and numbers:
+- what_happened: one or two sentences. Quote the line before and the line they wrote, and say exactly what they did.
+- why_wrong: two or three sentences. Why that move is not allowed, with a tiny check using numbers that shows it fails.
+- remember: one short sentence they can say in their head next time.
+No LaTeX, no $ signs; write maths as plain text (x^2, sqrt(5)). No greeting, no praise, no emojis."""
+
+
+def _mistake_note(s: Session) -> dict:
+    """A plain, specific explanation of this student's mistake, written once per session (verified facts in,
+    knowledge-base fallback out)."""
+    if "_explain" in s.diag:
+        return s.diag["_explain"]
+    n = (s.fw or 0) + 1
+    before = s.diag.get("prev") or s.question
+    broken = s.steps[s.fw] if s.fw is not None else ""
+    fallback = {"what_happened": f"In line {n} you went from \"{before}\" to \"{broken}\". {s.m.get('description', '')}",
+                "why_wrong": s.m.get("why", ""), "remember": s.m.get("rule", "")}
+    if s.fw is None:
+        s.diag["_explain"] = fallback
+        return fallback
+    facts = {"question": s.question, "line_before": before, "line_written": broken, "line_number": n,
+             "the_wrong_rule_they_used": s.m.get("pattern"), "the_true_rule": s.m.get("rule"),
+             "why_students_do_this": s.m.get("why"), "their_corrected_line": s.corrected or "(not recorded)",
+             "correct_final_answer": s.truth.answer_text()}
+    try:
+        e = get_llm().json(EXPLAIN_PROMPT.format(facts="\n".join(f"- {k}: {v}" for k, v in facts.items())),
+                           Explanation, temperature=0.3)
+        out = {k: v.replace("$", "").strip() for k, v in e.model_dump().items()}
+        if not all(out.values()) or any(len(v) > 500 for v in out.values()):
+            out = fallback
+    except LLMUnavailable:
+        out = fallback
+    s.diag["_explain"] = out
+    return out
+
+
 def report(s: Session, mastered: bool) -> dict:
     """The end-of-session report: what went wrong, how each answer went, what to upskill, what to grind,
     and a revision sheet for the chapter."""
@@ -1609,13 +1658,18 @@ def report(s: Session, mastered: bool) -> dict:
     upskill = [f"{sk['skill']}: {sk['evidence']}" for sk in skills if sk["level"] != "strong"]
     rev = _revision_data().get(s.chapter, {})
     bank = bank_by_id()
+    believed, true_rule = s.m.get("pattern"), s.m.get("rule")
+    if (c := s.m.get("choice")) and (r0 := _prev_relation(s)) is not None:  # in the student's own numbers
+        believed, true_rule = c["wrong"].format(rhs=sp.sstr(r0.rhs)), c["right"].format(rhs=sp.sstr(r0.rhs))
     traps = sorted(({"title": m["title"], "wrong": m["pattern"], "right": m["rule"], "yours": m["id"] == s.m.get("id")}
                     for m in bank.values() if m["chapter"] == s.chapter and not m["id"].startswith("GEN-")),
                    key=lambda t: not t["yours"])
     return {
+        "name": s.name, "question": s.question, "steps": list(s.steps), "track": track(s),
+        "answer": s.truth.answer_text(), "corrected": s.corrected, "explain": _mistake_note(s),
         "coach": _coach(s, skills),
         "resources": _resources(s),
-        "misconception": {"title": s.m.get("title"), "believed": s.m.get("pattern"), "rule": s.m.get("rule"),
+        "misconception": {"title": s.m.get("title"), "believed": believed, "rule": true_rule,
                           "why": s.m.get("why"), "kind": _kind_seen(s),
                           "where": None if s.fw is None else {"line": s.fw + 1, "text": s.steps[s.fw],
                                                                "before": s.diag.get("prev")}},

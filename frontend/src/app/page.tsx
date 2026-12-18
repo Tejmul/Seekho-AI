@@ -10,12 +10,12 @@ import Notebook from "@/components/Notebook";
 import LangPicker from "@/components/LangPicker";
 import ThemeToggle from "@/components/ThemeToggle";
 import Progress from "@/components/Progress";
-import Report from "@/components/Report";
 import Visual from "@/components/Visual";
 import Thinking from "@/components/Thinking";
 import TrackBar from "@/components/TrackBar";
 import { api, compressImage, type Example, type ReadResult, type TurnResponse, type TutorEvent, type Visual as V } from "@/lib/api";
 import { saveSession } from "@/lib/progress";
+import { saveReport } from "@/lib/reports";
 import { strings, useLangChoice, type Lang } from "@/lib/lang";
 import { pretty, prettyEdit, prettyText } from "@/lib/math";
 
@@ -58,7 +58,7 @@ export default function Home() {
   // so reading window here can't cause a hydration mismatch.
   const [showBts, setShowBts] = useState(() => typeof window !== "undefined" && new URLSearchParams(window.location.search).has("bts"));
   const fileRef = useRef<HTMLInputElement>(null);
-  const [sheet, setSheet] = useState<"report" | "progress" | null>(null);
+  const [sheet, setSheet] = useState<"progress" | null>(null);
   // The student's name, remembered on this device: Bhaiya and the report address them by it.
   const [name, setName] = useState(() => { try { return localStorage.getItem("seekho-name") || ""; } catch { return ""; } });
   const saveName = (n: string) => { setName(n); try { localStorage.setItem("seekho-name", n); } catch {} };
@@ -134,7 +134,10 @@ export default function Home() {
       const r = await api.send(turn.session_id, { lang: langChoice, ...ev });
       setTurn(r);
       const incoming = r.messages.map((x) => ({ role: "tutor" as const, text: x.text, visual: x.visual }));
-      if (r.ui.mode === "done" && r.ui.summary && read) saveSession(r.session_id, read.question, r.ui.summary, name.trim());
+      if (r.ui.mode === "done" && r.ui.summary && read) {
+        saveSession(r.session_id, read.question, r.ui.summary, name.trim());
+        saveReport({ id: r.session_id, at: Date.now(), name: name.trim(), question: read.question, steps: read.steps, summary: r.ui.summary });
+      }
       setMsgs((m) => {
         if (!r.replace_last) return [...m, ...incoming];
         const at = m.map((x) => x.role).lastIndexOf("tutor");
@@ -342,14 +345,13 @@ export default function Home() {
             )}
             {phase === "tutor" && turn && read && (
               <Dock ui={turn.ui} steps={read.steps} busy={busy} t={t} onEvent={send} onRestart={() => restart("home")}
-                onReport={() => setSheet("report")} />
+                onReport={() => window.open(`/report/${turn.session_id}`, "_blank")} />
             )}
 
           </div>
         </main>
       )}
 
-      {sheet === "report" && turn?.ui.summary && read && <Report s={turn.ui.summary} question={read.question} name={name.trim()} onClose={() => setSheet(null)} />}
       {sheet === "progress" && <Progress name={name.trim()} onClose={() => setSheet(null)} />}
     </div>
   );

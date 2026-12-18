@@ -36,6 +36,16 @@ export interface Answer { stage: string; what: string; verdict: Verdict }
 export interface Skill { skill: string; level: "strong" | "developing" | "weak"; evidence: string }
 
 export interface Report {
+  name?: string;
+  question?: string;
+  steps?: string[];
+  track?: "speed" | "concept";
+  /** The correct final answer (the session is over, so it may be shown). */
+  answer?: string;
+  /** The student's own corrected version of the broken line. */
+  corrected?: string;
+  /** Plain explanation of this student's mistake, written for their exact lines. */
+  explain?: { what_happened: string; why_wrong: string; remember: string };
   coach: { type: "speed" | "concept" | "reading"; headline: string; advice: string[]; lagging: string[] };
   resources: { title: string; text: string; kind: "note" | "book"; url?: string }[];
   misconception: { title: string; believed: string; rule: string; why: string; kind: string;

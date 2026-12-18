@@ -163,14 +163,17 @@ A **path bar** above the answer box shows which track the student is on and wher
 
 ### 3.4 After the problem is solved: the report and the learning profile
 
-When the problem is solved, Bhaiya says *"✅ Problem solved, Tejmul! Your report is ready"*, and the conversation stays open for doubts. The report has six parts:
+When the problem is solved, Bhaiya says *"✅ Problem solved, Pukal! Your report is ready"*, and the conversation stays open for doubts. **See my full report** opens the report as its own page (`/report/<session>`) in a new tab, with a contents sidebar and a print / PDF button:
 
-1. **Coach's verdict:** a speed slip or a concept gap, with what to do about it.
-2. **Where the thinking broke:** the line before, the broken line, the rule they believed (struck through), and the true rule.
-3. **How you answered:** every answer marked right, partly right, not yet, or asked for help.
-4. **Skills:** finding your own mistake, explaining it, the rule, finishing and checking. Each is rated *strong*, *developing* or *weak*, with the evidence, plus **where to upskill**.
-5. **Read this and practise:** concept notes, the NCERT chapter link, and a practice set. The practice set holds the same idea with easier numbers, the closest related traps, and the original question to redo tomorrow.
-6. **Revision sheet for the chapter:** every formula, the patterns for spotting which method to use, and all the chapter's common traps (wrong ✗ next to right ✓), with theirs highlighted.
+1. **Summary:** the verdict (a speed slip or a concept gap), the correct answer, which line broke and who found it, help used, answers right.
+2. **Your working:** every line, the first broken line marked, the student's own fix right under it, later lines marked "carried forward".
+3. **What went wrong:** the rule they used next to the true rule, in their own numbers (*"If A × B = 5, then A = 5 or B = 5"* vs *"Only when A × B = 0…"*). Then a plain explanation written for their exact lines: *what happened*, *why it's wrong*, *remember*.
+4. **How the session went:** every answer, marked right, partly right, not yet, or asked for help.
+5. **Skills:** finding your own mistake, explaining it, the rule, finishing and checking. Each is rated *strong*, *developing* or *weak*, with the evidence.
+6. **What to do next:** steps for this student, a practice set (the same idea with easier numbers, the closest related traps, the original question to redo tomorrow) and the NCERT chapter link.
+7. **Revision sheet for the chapter:** every formula, the patterns for spotting which method to use, all the chapter's common traps (wrong next to right, theirs highlighted), and concept notes.
+
+Reports are saved on the device, so "My progress" links back to every past report.
 
 The **learning profile** ("My progress") is kept per student name on the device. It shows sessions, a day streak, the share of mistakes found yourself, answers right, skill per chapter, and each mistake marked *mastered*, *getting there* or *revise*.
 

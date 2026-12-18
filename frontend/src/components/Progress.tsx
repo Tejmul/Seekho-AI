@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { clearProgress, loadProgress, masteryOf, streak } from "@/lib/progress";
-import { Sheet } from "./Report";
+import { Sheet } from "./Sheet";
+import { hasReport } from "@/lib/reports";
 
 const CHAPTERS: Record<string, string> = { quadratics: "Quadratic equations", ap: "Arithmetic progressions", linear: "Linear equations" };
 
@@ -76,7 +77,9 @@ export default function Progress({ name, onClose }: { name: string; onClose: () 
               {[...records].reverse().slice(0, 8).map((r) => (
                 <li key={r.id} className={r.found_self ? "v-correct" : r.mastered ? "v-partial" : "v-wrong"}>
                   <span className="rep-dot" aria-hidden>{r.found_self ? "✓" : r.mastered ? "~" : "✗"}</span>
-                  <span className="rep-what">{r.misconception}</span>
+                  <span className="rep-what">{hasReport(r.id)
+                    ? <a href={`/report/${r.id}`} target="_blank" rel="noreferrer">{r.misconception} <span aria-hidden>↗</span></a>
+                    : r.misconception}</span>
                   <span className="rep-verdict">{new Date(r.at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span>
                 </li>
               ))}

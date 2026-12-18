@@ -12,7 +12,7 @@
 ![SymPy](https://img.shields.io/badge/SymPy-step%20checker-3B5526)
 ![Tests](https://img.shields.io/badge/tests-105%20passing-3DDC97)
 
-**[Live demo](#)** · **[Demo video](#)** · [Approach](#1-how-i-approached-the-problem) · [Test cases](#4-test-cases-i-tried) · [Where it fails](#5-where-it-still-fails) · [What's next](#6-what-id-do-next)
+**[Live demo](https://seekho-wine.vercel.app)** · **[Demo video](#)** · [Approach](#1-how-i-approached-the-problem) · [Test cases](#4-test-cases-i-tried) · [Where it fails](#5-where-it-still-fails) · [What's next](#6-what-id-do-next)
 
 <img src="docs/screenshots/desktop-landing.jpg" alt="Seekho AI landing page" width="900" />
 

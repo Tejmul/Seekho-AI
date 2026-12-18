@@ -61,6 +61,7 @@ class EventIn(BaseModel):
     text: str | None = None
     index: int | None = None
     values: dict[str, float] | None = None
+    option: str | None = None
     lang: str | None = None
 
 

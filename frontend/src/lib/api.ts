@@ -1,7 +1,7 @@
 export const API = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 export type StepState = "unknown" | "ok" | "wrong" | "carried" | "fixed";
-export type Mode = "locate" | "explain" | "plug" | "twin" | "fix" | "final" | "teach_back" | "done";
+export type Mode = "locate" | "explain" | "plug" | "twin" | "fix" | "final" | "teach_back" | "done" | "choice";
 
 export interface ProblemSpec { equations: string[]; unknowns: string[]; target: string[] }
 
@@ -28,6 +28,10 @@ export interface Summary {
   broken_step: number | null; broken_text: string | null; error_kind: string; misconception: string;
   rule: string; correct_answer: string; found_it_themselves: boolean; scaffolds_used: string[];
   teach_back_mastered: boolean; peak_confusion: number; student_turns: number; profile: string;
+  /** The rule that was in their head, e.g. "(a+b)^2 = a^2 + b^2". */
+  believed?: string | null;
+  /** One thing to practise tomorrow, for anyone who needed help. */
+  practice?: string | null;
 }
 
 export interface UI {
@@ -41,6 +45,7 @@ export interface UI {
   fix_step?: number | null;
   claim?: string;
   rule?: string;
+  options?: { id: string; text: string }[];
   summary?: Summary;
 }
 
@@ -68,7 +73,7 @@ export interface TurnResponse {
   plug_result?: PlugResult;
 }
 
-export interface TutorEvent { type: string; text?: string; index?: number; values?: Record<string, number>; lang?: string }
+export interface TutorEvent { type: string; text?: string; index?: number; values?: Record<string, number>; option?: string; lang?: string }
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;

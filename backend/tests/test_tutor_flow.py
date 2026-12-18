@@ -60,7 +60,12 @@ def test_confused_student_square_sum(api):
     assert r["ui"]["mode"] == "plug"
     r = send(api, sid, type="plug", values={"a": 1, "b": 1})
     assert r["plug_result"] == {"left": "4", "right": "2", "values": {"a": 1.0, "b": 1.0}, "same": False}
-    r = send(api, sid, type="submit_fix", text="x^2 + 9 = 49")  # same mistake again
+    r = send(api, sid, type="submit_fix", text="x^2 + 9 = 49")  # same mistake again -> "which rule is true?"
+    assert r["ui"]["mode"] == "choice" and "repeated_mistake" in r["state"]["path"]
+    true = next(o for o in r["ui"]["options"] if "2ab" in o["text"])
+    assert all("correct" not in o for o in r["ui"]["options"])  # the answer stays on the server
+    r = send(api, sid, type="choose", option=true["id"])
+    assert r["ui"]["mode"] == "fix" and "2ab" in r["ui"]["rule"]
     r = send(api, sid, type="submit_fix", text="x^2 + 3x + 9 = 49")  # still wrong -> twin problem
     assert r["ui"]["mode"] == "twin"
     r = send(api, sid, type="submit_twin", text="x = 2 or x = -4")
@@ -75,6 +80,7 @@ def test_confused_student_square_sum(api):
     assert r["ui"]["mode"] == "done"
     s = r["ui"]["summary"]
     assert s["profile"] == "needed support" and "plug" in s["scaffolds_used"] and "twin" in s["scaffolds_used"]
+    assert s["believed"] == "(a+b)^2 = a^2 + b^2" and "tomorrow" in s["practice"]
 
 
 def test_never_leaks_answer_when_begged(api):
@@ -155,3 +161,89 @@ def test_language_toggle_mid_session(api):
     flipped = send(api, sid, type="set_lang", lang="hinglish")
     assert flipped["lang"] == "hinglish" and flipped.get("replace_last") is True
     assert flipped["ui"]["mode"] == r["ui"]["mode"]
+
+
+# ---------------------------------------------------------------- more kinds of student ---
+
+def _to_explain(api, ex_id="quad-square-sum"):
+    r = start(api, ex_id)
+    sid = r["session_id"]
+    fw = r["state"]["diagnosis"]["first_wrong_step"] - 1
+    r = send(api, sid, type="tap_step", index=fw)
+    assert r["ui"]["mode"] == "explain"
+    return sid
+
+
+def test_student_who_insists_their_work_is_right_gets_a_test_not_an_argument(api):
+    r = start(api, "quad-square-sum")
+    sid = r["session_id"]
+    r = send(api, sid, type="message", text="my steps are all correct")
+    assert r["ui"]["mode"] == "plug" and r["ui"]["widget"]["source"] == "substitute_back"
+    assert "defended_work" in r["state"]["path"] and r["state"]["diagnosis"]["first_wrong_step"] == 2
+    r = send(api, sid, type="plug", values=r["ui"]["widget"]["vars"])
+    assert r["plug_result"]["same"] is False
+    assert r["ui"]["mode"] == "locate" and r["ui"]["highlight"] is None   # still theirs to find
+
+
+def test_defending_a_located_step_goes_to_the_experiment(api):
+    sid = _to_explain(api)
+    r = send(api, sid, type="message", text="nahi, mera step sahi hai")
+    assert r["ui"]["mode"] == "plug" and r["ui"]["widget"]["source"] == "misconception"
+
+
+def test_a_why_question_is_answered_and_the_task_stays(api):
+    sid = _to_explain(api)
+    r = send(api, sid, type="message", text="why can't I just square both terms?")
+    assert r["ui"]["mode"] == "explain" and "asked_why" in r["state"]["path"]
+    assert r["state"]["confusion"] == 0          # curiosity is not confusion
+    assert r["messages"][0]["text"]
+
+
+def test_a_question_while_locating_does_not_give_away_the_step(api):
+    r = start(api, "quad-square-sum")
+    r = send(api, r["session_id"], type="message", text="how do I check which line is wrong?")
+    assert r["ui"]["mode"] == "locate" and r["ui"]["highlight"] is None and r["state"]["hint_level"] == 0
+
+
+def test_giving_up_gets_empathy_and_the_smallest_next_step(api):
+    sid = _to_explain(api)
+    r = send(api, sid, type="message", text="I give up, this is too hard")
+    assert r["ui"]["mode"] == "choice" and len(r["ui"]["options"]) == 2
+    assert "frustrated" in r["state"]["path"]
+    assert r["messages"][0]["text"].startswith("Koi baat nahi")   # offline template opens with empathy
+    wrong = next(o for o in r["ui"]["options"] if "2ab" not in o["text"])
+    r = send(api, sid, type="choose", option=wrong["id"])          # picks the rule in their head
+    assert r["ui"]["mode"] == "plug" and "picked_wrong_rule" in r["state"]["path"]
+
+
+def test_unsure_but_right_is_told_to_trust_it(api):
+    sid = _to_explain(api)
+    r = send(api, sid, type="message", text="maybe (a+b)^2 = a^2 + 2ab + b^2 not a^2 + b^2, the middle term 2kx drops?")
+    assert r["ui"]["mode"] == "fix" and "unsure_but_right" in r["state"]["path"]
+
+
+def test_long_message_starting_with_idk_is_judged_as_an_attempt(api):
+    sid = _to_explain(api)
+    r = send(api, sid, type="message", text="pata nahi par shayad (a+b)^2 = a^2 + 2ab + b^2 hota hai, middle term 2kx drop hua")
+    assert r["ui"]["mode"] == "fix"
+
+
+def test_quick_student_gets_no_homework(api):
+    r = start(api, "quad-sign-slip")
+    sid = r["session_id"]
+    send(api, sid, type="tap_step", index=4)
+    send(api, sid, type="submit_fix", text="x = 2, 3")
+    r = send(api, sid, type="message", text="nahi, x-5=0 se x=5 aata hai aur x+2=0 se x=-2, signs flip hote hain")
+    assert r["ui"]["summary"]["practice"] is None
+
+
+@pytest.mark.parametrize("text", ["I give up", "chhodo yaar, nahi hoga", "मैं हार मान गया, बहुत मुश्किल है"])
+def test_giving_up_is_recognised_in_any_language(text):
+    from app.tutor import FRUSTRATED
+    assert FRUSTRATED.search(text)
+
+
+def test_asking_if_their_work_is_right_is_not_defending_it(api):
+    sid = _to_explain(api)
+    r = send(api, sid, type="message", text="is my step correct?")
+    assert "defended_work" not in r["state"]["path"]

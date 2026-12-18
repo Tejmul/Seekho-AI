@@ -115,10 +115,12 @@ function SummaryCard({ s, onRestart }: { s: Summary; onRestart: () => void }) {
         {s.broken_step && <><dt>Where it broke</dt><dd>Step {s.broken_step}: <span className="hand">{pretty(s.broken_text || "")}</span></dd></>}
         <dt>Type of mistake</dt><dd>{kind[s.error_kind] || s.error_kind}</dd>
         <dt>What it was</dt><dd>{s.misconception}</dd>
+        {s.believed && <><dt>You believed</dt><dd><span className="hand struck">{pretty(s.believed)}</span></dd></>}
         <dt>Answer</dt><dd className="hand">{pretty(s.correct_answer)}</dd>
         <dt>Hints used</dt><dd>{s.scaffolds_used.length ? s.scaffolds_used.join(", ").replaceAll("_", " ") : "none"}</dd>
       </dl>
       <div className="rule">{pretty(s.rule)}</div>
+      {s.practice && <p className="practice"><b>Practice tomorrow</b> {pretty(s.practice)}</p>}
       <div className="btn-row"><button className="btn" type="button" onClick={onRestart}>Try another question</button></div>
     </div>
   );
@@ -155,6 +157,19 @@ export default function Dock({ ui, steps, busy, t, onEvent, onRestart }: Props) 
       label = <><Flask /> {t.plug}</>;
       content = <PlugLab w={ui.widget} result={ui.plug_result} busy={busy} onPlug={(v) => onEvent({ type: "plug", values: v },
         t.trying(Object.entries(v).map(([k, x]) => `${k} = ${x}`).join(", ")))} />;
+      break;
+    case "choice":
+      label = t.choice;
+      content = (
+        <div className="choices" role="group" aria-label={t.choice}>
+          {(ui.options || []).map((o) => (
+            <button key={o.id} type="button" className="choice" disabled={busy}
+              onClick={() => onEvent({ type: "choose", option: o.id }, t.picked(pretty(o.text)))}>
+              <span className="choice-id" aria-hidden>{o.id.toUpperCase()}</span><span className="hand">{pretty(o.text)}</span>
+            </button>
+          ))}
+        </div>
+      );
       break;
     case "twin":
       label = t.twin;

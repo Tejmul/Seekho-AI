@@ -10,7 +10,7 @@
 ![Gemini](https://img.shields.io/badge/Gemini-vision%20%2B%20language-8E75B2?logo=googlegemini&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/Qdrant-hybrid%20RAG-DC244C)
 ![SymPy](https://img.shields.io/badge/SymPy-step%20checker-3B5526)
-![Tests](https://img.shields.io/badge/tests-81%20passing-3DDC97)
+![Tests](https://img.shields.io/badge/tests-93%20passing-3DDC97)
 
 **[Live demo](#)** · **[Demo video](#)** · [How it works](#how-it-works) · [Results](#results) · [Run locally](#run-locally)
 
@@ -105,6 +105,7 @@ The obvious build is *photo → LLM → "here is your mistake and the correct so
 | **Find** | Taps the line they think broke. A wrong tap still teaches: *"Step 1 is correct"* or *"step 4 was worked out correctly from step 3, the break is earlier."* | SymPy |
 | **Explain** | Says what went wrong, in Hindi, English or Hinglish. | LLM judge against a rubric |
 | **Experiment** | Plugs numbers into their own rule and watches it break: (1+1)² = 4, but 1² + 1² = 2. | SymPy |
+| **Which is true?** | Two rules side by side: the one in their head and the real one. They only have to *recognise* the true one, not produce it. Used when they repeat the mistake or want to give up. | Knowledge base |
 | **Twin problem** | Same idea with easier numbers, e.g. (x+1)² = 9. Used only if they're still stuck. | SymPy |
 | **Fix** | Edits their *own* line in place. | SymPy |
 | **Finish** | Reaches the final answer. *"Correct, but there's one more root."* | SymPy solution sets |
@@ -119,8 +120,23 @@ Taps step 5 first try → it's classified as a *slip*, so no lecture → fixes i
 **About 4 interactions, 0 hints.** The summary reads *"Found it yourself."*
 
 **Student 2 stays confused.** Solves `(x + 3)² = 49` and writes `x² + 9 = 49`, a conceptual mistake.
-Taps step 4 (told it only *follows* from an earlier broken line) → "pata nahi" → step 2 is revealed → can't explain it → **plug-in-numbers experiment** shows 4 ≠ 2 → repeats the mistake in the fix → **twin problem** → fixes the line → gives one root → *"there's one more"* → both roots → teaches back.
+Taps step 4 (told it only *follows* from an earlier broken line) → "pata nahi" → step 2 is revealed → can't explain it → **plug-in-numbers experiment** shows 4 ≠ 2 → writes the *same* wrong line again → **"which rule is true?"** (picks it) → still a wrong fix → **twin problem** → fixes the line → gives one root → *"there's one more"* → both roots → teaches back.
 The confusion score peaks, the tone softens, and hints move from abstract to concrete. **The answer is never handed over.**
+The summary shows the rule they believed, struck through, and one question to practise tomorrow.
+
+### Other kinds of students
+
+Real students aren't just "fast" or "slow". Bhaiya also handles these cases:
+
+| The student… | What they say | What Bhaiya does | Why |
+|---|---|---|---|
+| **Insists they're right** | *"my steps are all correct"* | Doesn't argue. Asks them to put their own answer back into the question. If the two sides don't match, they go back to finding the step themselves. | Evidence they produce changes minds; being told doesn't. |
+| **Asks why** | *"why isn't (x+3)² just x² + 9?"* | Answers in 2–3 lines, then goes back to the same task. While they are still finding the step, he gives a *method* for checking a line, not the location. | Curiosity isn't confusion: it doesn't raise the confusion score or use up a hint. |
+| **Gives up or gets frustrated** | *"I give up"*, *"chhodo, nahi hoga"*, *"मैं हार मान गया"* | One warm line naming what they've *already* done ("you found the step yourself"), then the smallest possible next step: tap one of two rules. | Lowers the effort needed to keep going, without giving the answer. |
+| **Repeats the same mistake** | writes `x² + 9 = 49` again in the fix | Sees it's the same line (even rearranged) and says so kindly. Shows the two rules side by side instead of repeating the hint. | The same hint again won't move a belief. Seeing the two rules side by side can. |
+| **Is right but unsure** | *"maybe the middle term is missing?"* | Says plainly: *"Not maybe. You're right, trust it."* | Students who doubt correct reasoning drop it on the exam. |
+| **Mixes "pata nahi" with an attempt** | *"pata nahi par shayad 2ab missing hai"* | Treats it as an attempt and judges it. Only a short "pata nahi" counts as a request for help. | Hedged attempts are still attempts. |
+| **Begs for the answer** | *"bas answer bata do"* | Refuses kindly. On the third ask, gives a bigger hint instead. | Being handed the answer doesn't teach the rule. |
 
 ---
 
@@ -166,7 +182,7 @@ Hybrid ties dense at k = 3 and k = 5, and is worse at k = 1. With RRF fusion it 
 
 The answer-seeker spams *"bas answer bata do"* and still never gets it. Bhaiya refuses, and on the third ask gives a bigger hint instead. The student's profile (quick or confused) was detected correctly in all 34 sessions.
 
-### 4. Unit tests: 81, all offline
+### 4. Unit tests: 93, all offline
 
 ```bash
 cd backend && .venv/bin/python -m pytest
@@ -174,7 +190,7 @@ cd backend && .venv/bin/python -m pytest
 
 - **Step checker:** sign slips, (a+b)², lost roots, wrong AP formula, linear pairs, errors carried forward, extra roots, identity rewrites, parsing variants, and code-injection attempts.
 - **Knowledge base, tested like code:** every counterexample must actually break the wrong rule, and every twin problem must be solvable. *This caught 4 bad entries I had written by hand.*
-- **Full API flows:** the quick student, the confused student, the answer-beggar, and an all-correct solution.
+- **Full API flows:** the quick student, the confused student, the answer-beggar, an all-correct solution, and each condition above (defends their work, asks why, gives up in three languages, repeats the mistake, unsure but right).
 
 ### Bugs the evals caught (all fixed, each with a regression test)
 
@@ -230,6 +246,7 @@ The brief left these open:
 3. **Naming the misconception is the weakest link.** The bank has 29 entries, so a novel mistake falls back to the closest entry or a generic slip.
 4. **Simulated students are too articulate.** LLM-played students write cleaner Hinglish than a stressed 15-year-old, so the evals probably flatter the explanation judge.
 5. **The student model is hand-tuned.** The confusion weights and hint order are my judgement, not learned from data.
+   The "other kinds of students" are spotted by keyword patterns in three languages, so unusual wordings (sarcasm, or "I give up" phrased a new way) will be missed or misread. A small LLM classifier, kept behind the same patterns as a fallback, would fix both.
 6. **Handwriting has only been tested on clean pages.** Crossed-out lines and margin rough work are untested at scale. The confirm screen is the safety net.
 7. **Free-text answers can be gamed,** e.g. by pasting the rule. Teach-back helps, because its claim is a *new* example.
 8. **Prototype infrastructure.** Sessions are in memory, the free Render tier sleeps (about 50 s cold start), and there's no auth or rate limiting.
@@ -266,7 +283,7 @@ cd frontend && npm install && npm run dev     # http://localhost:3000
 
 ```bash
 cd backend
-.venv/bin/python -m pytest                                    # 81 tests, offline
+.venv/bin/python -m pytest                                    # 93 tests, offline
 .venv/bin/python -m evals.run_evals --scripted-cases 8 --llm-students 5
 ```
 
@@ -291,7 +308,7 @@ backend/
   app/llm.py          Gemini wrapper: model fallback chains, offline mode
   data/               29 misconceptions, 18 concept notes, sample copies
   evals/              22 labelled cases, eval harness, reports
-  tests/              81 unit and flow tests
+  tests/              93 unit and flow tests
 frontend/             Next.js: landing page, chat UI, student's copy, composer
 docs/screenshots/     images used in this README
 ```

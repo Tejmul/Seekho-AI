@@ -66,7 +66,20 @@ def detect_lang(text: str, fallback: str) -> str:
     if e > h:
         return "en"
     return fallback
-FRUSTRATED = re.compile(r"(bore|boring|too hard|mushkil|irritat|ugh|😭|😡|😤|!!!|hate|nahi ho raha|nhi ho rha)", re.I)
+FRUSTRATED = re.compile(r"(bore|boring|too hard|mushkil|irritat|ugh|😭|😡|😤|!!!|hate|nahi ho raha|nhi ho rha|"
+                        r"give up|giving up|i quit|chhod do|chod do|chhodo|nahi hoga|nhi hoga|can'?t do (it|this)|"
+                        r"i'?m (so )?(dumb|stupid)|i am (so )?(dumb|stupid)|thak gaya|thak gayi|bekaar|"
+                        r"haar maan|haar gaya|too difficult|so hard|छोड़|नहीं होगा|बोर|थक गया|हार|मुश्किल)", re.I)
+# "My step is right." The student defends their work: don't argue, hand them a test.
+DEFEND = re.compile(r"\b(my|mera|meri|mere|all|sab|saare|saari|every)\b.{0,25}\b(right|correct|sahi|theek|thik)\b|"
+                    r"\bnothing (is )?wrong\b|\bno (mistake|galti|error)\b|\b(koi )?galti nahi\b|"
+                    r"\bi'?m (right|correct)\b|\bi am (right|correct)\b|सब\s*सही|कोई\s*गलती\s*नहीं|गलती\s*नहीं", re.I)
+NOT_DEFENCE = re.compile(r"\b(but|par|pr|lekin|should|chahiye|instead|except|siway|sivay|missing|wrong at|galat)\b", re.I)
+# A real question ("why is there a 2ab?") deserves an answer before the task continues.
+QUESTION = re.compile(r"^\s*(why|how|kyu|kyun|kyon|kaise|matlab|samjhao|explain|what is|what's|what does|what do|"
+                      r"kya matlab|kya hota)\b|\b(why|kyun|kyu|kaise|how come)\b[^.]*\?\s*$|^\s*(क्यों|कैसे|मतलब|समझाओ)", re.I)
+# Right, but unsure ("maybe the 2ab is missing?"): confirm it so they learn to trust their reasoning.
+HEDGE = re.compile(r"\b(maybe|perhaps|i think|i guess|not sure|probably|shayad|lagta hai|sure nahi)\b|शायद|लगता", re.I)
 STEP_REF = re.compile(r"(?:step|line|stp)\s*#?\s*(\d+)|^\s*(\d+)\s*$", re.I)
 
 
@@ -99,6 +112,8 @@ class Session:
     lang: str = "auto"          # what the student picked: auto | en | hinglish | hi
     auto_lang: str = "en"       # what "auto" currently resolves to
     last_ui: dict | None = None
+    mood: str = ""              # "frustrated" for the next message only: opens with empathy, shrinks the task
+    choice: list[dict] | None = None  # the "which one is true?" options, with the answer kept server-side
     created: float = field(default_factory=time.time)
 
     # convenience
@@ -188,6 +203,14 @@ def say(s: Session, instruction: str, template: str, facts: dict | None = None,
     lang = lang_of(s)
     facts = dict(facts or {})
     facts.setdefault("question", s.question)
+    if s.mood == "frustrated":
+        done = progress(s)
+        facts["progress_so_far"] = "; ".join(done) or "they started and stayed with it"
+        instruction = ("The student sounds frustrated or wants to give up. Open with ONE short, warm line that names "
+                       "the feeling and the progress they have already made, and promise the next step is small. "
+                       "Then: " + instruction)
+        template = ("Koi baat nahi, yeh mushkil lagna normal hai 🙂 " +
+                    (f"Tum already {done[0]}. " if done else "") + "Ab bas ek chhota sa step. " + template)
     text = ""
     try:
         text = get_llm().text(
@@ -199,6 +222,7 @@ def say(s: Session, instruction: str, template: str, facts: dict | None = None,
             system=prompts.persona(lang), temperature=0.7)
     except LLMUnavailable:
         text = ""
+    text = (text or "").replace("$", "")  # no LaTeX in a chat bubble
     if not text or len(text) > 600 or (not reveal and leaks(s, text)):
         text = template
     if not reveal and leaks(s, text):
@@ -225,7 +249,7 @@ def _heuristic_judge(key: str, answer: str) -> Judgement:
         return {t for t in re.findall(r"[a-z0-9^+\-*/]+", x.lower()) if len(t) > 1 or t.isdigit()}
     stop = {"the", "is", "a", "to", "of", "and", "it", "so", "should", "be", "not", "too", "by", "with"}
     k, a = toks(key) - stop, toks(answer) - stop
-    if not a or IDK.search(answer):
+    if not a or (IDK.search(answer) and len(answer.split()) <= 6):
         return Judgement(verdict="incorrect", missing="asli galti kya hai?")
     overlap = len(k & a) / max(1, len(k))
     if overlap >= 0.35:
@@ -240,13 +264,19 @@ def _plug_widget(s: Session) -> dict | None:
     if ce:
         return {"left": ce["left"], "right": ce["right"], "vars": ce["vars"], "prompt": ce["prompt"],
                 "expect": ce.get("expect", "differ"), "source": "misconception"}
-    # Generic substitute-back: plug the student's (wrong) answer into the original equation.
+    return _substitute_back(s)
+
+
+def _substitute_back(s: Session) -> dict | None:
+    """Generic test: plug the student's (wrong) answer into the original equation."""
     if s.truth.univariate is not None and s.problem.equations:
         try:
             st = checker.parse_step(s.problem.equations[0])
             r = st.relations[0]
             var = s.truth.univariate
             guess = _student_value(s, var)
+            if isinstance(guess, float):
+                guess = round(guess, 3)
             return {"left": sp.sstr(r.lhs), "right": sp.sstr(r.rhs), "vars": {str(var): guess},
                     "prompt": f"Apna answer {var} = {guess} original equation mein daal ke dekho. Dono side barabar aate hain?",
                     "expect": "differ", "source": "substitute_back"}
@@ -281,18 +311,33 @@ def _twin(s: Session) -> dict | None:
     return {"question": t["question"]}
 
 
+def _choice_options(s: Session) -> list[dict] | None:
+    """'Which one is true?': the rule in the student's head vs the real one. Recognising is easier than
+    recalling, so this is the step for a student who can't produce an answer yet (or is giving up)."""
+    wrong = (s.m.get("pattern") or "").strip()
+    right = re.split(r"\.\s|;\s*|,\s*not\b", s.m.get("rule") or "")[0].strip().rstrip(".")
+    if s.kind == "misread" or "=" not in wrong or "=" not in right or s.m.get("id", "").startswith("GEN-"):
+        return None
+    opts = [(wrong, False), (right, True)]
+    if int(s.id, 16) % 2:  # don't always put the true rule second
+        opts.reverse()
+    return [{"id": "ab"[i], "text": t, "correct": ok} for i, (t, ok) in enumerate(opts)]
+
+
 def _scaffold_order(s: Session) -> list[str]:
     k = s.kind
     if k == "conceptual":
-        order = ["plug", "twin", "concept"]
+        order = ["plug", "twin", "choice", "concept"]
     elif k == "procedural":
-        order = ["concept", "twin", "plug"]
+        order = ["concept", "choice", "twin", "plug"]
     elif k == "misread":
         order = ["misread"]
     else:  # slip
-        order = ["plug", "concept"]
-    if s.confusion >= 2:  # very stuck: concrete before abstract
-        order = sorted(order, key=lambda x: {"plug": 0, "twin": 1}.get(x, 2))
+        order = ["plug", "choice", "concept"]
+    if s.confusion >= 2:  # very stuck: concrete before abstract, recognising before recalling
+        order = sorted(order, key=lambda x: {"plug": 0, "choice": 1, "twin": 2}.get(x, 3))
+    if s.mood == "frustrated":  # wants to quit: the smallest possible next move first
+        order = sorted(order, key=lambda x: 0 if x == "choice" else 1)
     return [o for o in order if o not in s.used]
 
 
@@ -323,9 +368,26 @@ def public_state(s: Session) -> dict:
     }
 
 
+def progress(s: Session) -> list[str]:
+    """What the student has already achieved, in their words, for encouragement that is true."""
+    done = []
+    if "located_self" in s.path:
+        done.append("khud galat step dhoondh liya")
+    elif s.revealed_step:
+        done.append("jaan gaye ho ki gadbad kis step mein hai")
+    if "plugged" in s.path:
+        done.append("numbers se rule test kar liya")
+    if "twin_solved" in s.path:
+        done.append("warm-up solve kar liya")
+    if "fixed_step" in s.path or "picked_true_rule" in s.path:
+        done.append("sahi rule pehchaan liya")
+    return done
+
+
 def _reply(s: Session, text: str, ui: dict, extra: dict | None = None) -> dict:
     s.transcript.append({"role": "tutor", "text": text, "stage": s.stage})
     s.last_ui = ui
+    s.mood = ""
     return {"session_id": s.id, "messages": [{"role": "tutor", "text": text}], "ui": ui,
             "state": public_state(s), "lang": lang_of(s), **(extra or {})}
 
@@ -411,13 +473,25 @@ def handle(s: Session, event: dict) -> dict:
         s.transcript.append({"role": "student", "text": text, "stage": s.stage})
     elif etype == "tap_step":
         s.transcript.append({"role": "student", "text": f"[tapped step {event.get('index', -1) + 1}]", "stage": s.stage})
+    active = s.stage not in ("done", "teach_back")
     if text and FRUSTRATED.search(text):
-        _bump(s, 0.5)
+        _bump(s, 0.75)
+        if active:  # wants to quit: empathy first, then the smallest possible next step
+            s.mood = "frustrated"
+            s.path.append("frustrated")
+            etype = "idk"
 
     if etype == "message" and text:
         if ANSWER_BEG.search(text) and s.stage not in ("done",):
             return _answer_beg(s, text)
-        if IDK.search(text):
+        if active and QUESTION.search(text) and not IDK.search(text):
+            return _answer_question(s, text)
+        if (s.stage in ("locate", "explain", "fix") and DEFEND.search(text) and not NOT_DEFENCE.search(text)
+                and not text.rstrip().endswith("?")
+                and "prove_it" not in s.used):
+            return _prove_it(s, text)
+        # "pata nahi" on its own is a request for help; a longer message that starts with it is an attempt.
+        if IDK.search(text) and not (s.stage in ("explain", "teach_back") and len(text.split()) > 6):
             etype = "idk"
         elif s.stage == "locate":
             mref = STEP_REF.search(text)
@@ -430,9 +504,83 @@ def handle(s: Session, event: dict) -> dict:
 
     handler = {
         "locate": _locate, "explain": _explain, "plug": _plug, "twin": _twin_stage,
-        "fix": _fix, "final": _final, "teach_back": _teach_back, "done": _done,
+        "fix": _fix, "final": _final, "teach_back": _teach_back, "done": _done, "choice": _choice,
     }[s.stage]
     return handler(s, etype, event, text)
+
+
+# What the student is in the middle of, so a side question can hand them back to it.
+_TASK = {
+    "locate": "tap the step they think went wrong",
+    "explain": "say in their own words what went wrong in that step",
+    "plug": "try the number experiment below",
+    "twin": "solve the warm-up question",
+    "fix": "rewrite the broken step correctly",
+    "final": "carry on to the final answer",
+    "choice": "pick which of the two rules is true",
+}
+
+
+def _answer_question(s: Session, text: str) -> dict:
+    """A curious student asked why/how. Answer it, then hand them back to the same task (no stage change)."""
+    s.path.append("asked_why")
+    ui = s.last_ui or _ui(s, s.stage, **_stage_extras(s))
+    if s.stage == "locate":  # answering the maths here would give away which step broke
+        msg = say(s, "The student asked a question while searching for the broken step. Answer with a METHOD for "
+                     "checking a line (compare it with the line before it; put a small number for the variable in "
+                     "both lines and see if both stay true). Do NOT say which step is wrong or what the mistake is. "
+                     "Then ask them to tap the step they suspect.",
+                  "Accha sawaal! Trick yeh hai: har line ko pichli line se milao. Dono mein x ki jagah koi chhota "
+                  "number daalo. Agar pichli line sach ho aur yeh line jhooth, toh gadbad isi line mein hai. Ab tap karo 🙂",
+                  student=text)
+        return _reply(s, msg, ui)
+    concept = (s.diag.get("concepts") or [{}])[0].get("text", "")
+    msg = say(s, "The student asked a question. Answer it directly in 2-3 short sentences using the facts. Do not "
+                 "write their corrected step or the final answer. Then hand them back to the task: "
+                 f"{_TASK.get(s.stage, 'continue')}.",
+              f"Accha sawaal! {s.m['why']} Ab wapas — {_TASK_HI.get(s.stage, 'aage badho')}.",
+              {"why_the_mistake_happens": s.m["why"], "explanation": s.m["explanation"], "rule": s.m["rule"],
+               "concept_note": concept}, student=text)
+    return _reply(s, msg, ui)
+
+
+_TASK_HI = {
+    "explain": "ab apne shabdon mein batao us step mein kya galat hua",
+    "plug": "neeche numbers daal ke try karo",
+    "twin": "warm-up solve karo",
+    "fix": "galat step ko sahi karke likho",
+    "final": "final answer tak pahuncho",
+    "choice": "batao dono mein se sach kaunsa hai",
+}
+
+
+def _prove_it(s: Session, text: str) -> dict:
+    """'My step is right.' Arguing doesn't change minds; the student's own test does."""
+    s.used.append("prove_it")
+    s.path.append("defended_work")
+    if s.stage == "locate":
+        w = _substitute_back(s)
+        if w:
+            s.stage = "plug"
+            msg = say(s, "The student insists all their steps are right. Don't argue and don't say which step is wrong. "
+                         "Respectfully suggest a test: put their final answer back into the original question.",
+                      "Ho sakta hai! Bahas nahi karte, test karte hain 🧪 " + w["prompt"],
+                      {"widget_prompt": w["prompt"]}, student=text)
+            return _reply(s, msg, _ui(s, "plug", widget=w))
+        return _locate_hint(s, "The student insists their steps are right.", "Chalo check karte hain.")
+    if (w := _plug_widget(s)) and "plug" not in s.used:
+        s.used.append("plug")
+        s.stage = "plug"
+        msg = say(s, "The student insists their step is right. Don't argue. Say: if the rule they used is true it "
+                     "will pass any test, so let's test it with numbers. Use the widget prompt.",
+                  "Agar tumhara rule sahi hai toh har test pass karega. Chalo test karte hain 🧪 " + w["prompt"],
+                  {"widget_prompt": w["prompt"], "left": w["left"], "right": w["right"]}, student=text,
+                  reveal=w.get("expect") == "equal")
+        return _reply(s, msg, _ui(s, "plug", widget=w))
+    return _next_scaffold(s, partial=False, student=text, prefer="choice",
+                          lead="Theek hai, test karte hain — bahas nahi 🙂 ",
+                          situation="The student insists their step is right. Don't argue; let the next activity "
+                                    "show them.")
 
 
 def _answer_beg(s: Session, text: str) -> dict:
@@ -462,7 +610,13 @@ def _stage_extras(s: Session) -> dict:
         return {"fix_step": s.fw}
     if s.stage == "teach_back":
         return {"claim": s.m["teach_back"]}
+    if s.stage == "choice" and s.choice:
+        return {"options": _public_options(s)}
     return {}
+
+
+def _public_options(s: Session) -> list[dict]:
+    return [{"id": o["id"], "text": o["text"]} for o in (s.choice or [])]
 
 
 # ----------------------------------------------------------------- locate ---
@@ -560,9 +714,15 @@ def _explain(s: Session, etype: str, event: dict, text: str) -> dict:
             _bump(s, -0.5)
             s.path.append("explained_self")
             s.stage = "fix"
-            msg = say(s, "The student correctly explained the mistake. Praise the reasoning specifically, then ask "
-                         f"them to rewrite step {s.fw + 1} correctly.",
-                      f"Wah, bilkul yahi baat hai! 💡 Ab step {s.fw + 1} ko sahi karke likho.", student=text)
+            unsure = bool(HEDGE.search(text))
+            if unsure:
+                s.path.append("unsure_but_right")
+            msg = say(s, "The student correctly explained the mistake. " +
+                      ("They sounded unsure, so tell them plainly that their reasoning is RIGHT and they should trust "
+                       "it. " if unsure else "Praise the reasoning specifically. ") +
+                      f"Then ask them to rewrite step {s.fw + 1} correctly.",
+                      ("Shayad nahi — pakka! 💯 Tumhari soch bilkul sahi hai, us par bharosa rakho. " if unsure else
+                       "Wah, bilkul yahi baat hai! 💡 ") + f"Ab step {s.fw + 1} ko sahi karke likho.", student=text)
             return _reply(s, msg, _ui(s, "fix", fix_step=s.fw))
         _bump(s, 0.25 if j.verdict == "partial" else 0.75)
         return _next_scaffold(s, partial=j.verdict == "partial", student=text, missing=j.missing)
@@ -570,11 +730,27 @@ def _explain(s: Session, etype: str, event: dict, text: str) -> dict:
     return _next_scaffold(s, partial=False, student=text)
 
 
-def _next_scaffold(s: Session, partial: bool, student: str = "", missing: str = "") -> dict:
+def _next_scaffold(s: Session, partial: bool, student: str = "", missing: str = "",
+                   lead: str = "", situation: str = "", prefer: str = "") -> dict:
     order = _scaffold_order(s)
-    lead = "Acha, sahi direction mein ho! " if partial else "Koi baat nahi, chalo alag tareeke se dekhte hain. "
+    if prefer in order:
+        order.remove(prefer)
+        order.insert(0, prefer)
+    lead = lead or ("Acha, sahi direction mein ho! " if partial else "Koi baat nahi, chalo alag tareeke se dekhte hain. ")
+    sit = situation + " " if situation else ""
     while order:
         nxt = order.pop(0)
+        if nxt == "choice" and (opts := _choice_options(s)):
+            s.used.append("choice")
+            s.stage = "choice"
+            s.choice = opts
+            msg = say(s, sit + "Make it easier: instead of asking them to write anything, show two statements (they "
+                             "appear as buttons below your message; do not repeat them) and ask which one is TRUE. "
+                             "Tell them they can test either with small numbers.",
+                      lead + "Chalo isse aasaan banate hain: neeche do rules hain. Inmein se sach kaunsa hai? "
+                             "Chahe toh chhote numbers daal ke check karo.",
+                      {"step_with_the_mistake": s.steps[s.fw] if s.fw is not None else ""}, student=student)
+            return _reply(s, msg, _ui(s, "choice", options=_public_options(s)))
         if nxt == "plug" and (w := _plug_widget(s)):
             s.used.append("plug")
             s.stage = "plug"
@@ -583,7 +759,7 @@ def _next_scaffold(s: Session, partial: bool, student: str = "", missing: str = 
             partial_reveal = w.get("expect") == "equal"
             if partial_reveal:
                 s.used.append("partial_reveal")
-            msg = say(s, "Introduce a quick experiment instead of explaining: the student will plug numbers into "
+            msg = say(s, sit + "Introduce a quick experiment instead of explaining: the student will plug numbers into "
                          "their own rule and see whether it holds. Use the widget prompt.",
                       lead + w["prompt"], {"widget_prompt": w["prompt"], "left": w["left"], "right": w["right"]},
                       student=student, reveal=partial_reveal)
@@ -591,7 +767,7 @@ def _next_scaffold(s: Session, partial: bool, student: str = "", missing: str = 
         if nxt == "twin" and (tw := _twin(s)):
             s.used.append("twin")
             s.stage = "twin"
-            msg = say(s, "Offer an easier 'twin' problem with the same idea and smaller numbers. Ask them to solve "
+            msg = say(s, sit + "Offer an easier 'twin' problem with the same idea and smaller numbers. Ask them to solve "
                          "it and type the final answer. Make it feel like a warm-up, not a punishment.",
                       lead + f"Ek chhota sa warm-up: {tw['question']} — iska answer likho.",
                       {"twin_question": tw["question"]}, student=student)
@@ -600,7 +776,7 @@ def _next_scaffold(s: Session, partial: bool, student: str = "", missing: str = 
             s.used.append("concept")
             s.stage = "fix"
             concept = (s.diag.get("concepts") or [{}])[0].get("text", "")
-            msg = say(s, "Explain the idea behind the mistake briefly using the KB explanation and the concept note "
+            msg = say(s, sit + "Explain the idea behind the mistake briefly using the KB explanation and the concept note "
                          f"(without giving the corrected step itself). Then ask them to rewrite step {s.fw + 1}.",
                       lead + s.m["explanation"] + f" Ab step {s.fw + 1} dobara likho.",
                       {"explanation": s.m["explanation"], "rule": s.m["rule"], "concept_note": concept,
@@ -609,7 +785,7 @@ def _next_scaffold(s: Session, partial: bool, student: str = "", missing: str = 
         if nxt == "misread":
             s.used.append("misread")
             s.stage = "fix"
-            msg = say(s, "The student's first line does not match the question. Ask them to compare the question "
+            msg = say(s, sit + "The student's first line does not match the question. Ask them to compare the question "
                          "with their first line and rewrite it.",
                       f"Question ko dobara padho: \"{s.question}\". Kya tumhari pehli line bilkul wahi hai? "
                       "Pehli line sahi karke likho.", student=student)
@@ -640,7 +816,7 @@ def _bottom_out(s: Session, student: str = "") -> dict:
 # ------------------------------------------------------------------- plug ---
 
 def _plug(s: Session, etype: str, event: dict, text: str) -> dict:
-    w = _plug_widget(s)
+    w = (s.last_ui or {}).get("widget") or _plug_widget(s)  # the experiment on screen, whichever it is
     if etype == "plug" and w:
         values = {k: float(v) for k, v in (event.get("values") or w["vars"]).items()}
         try:
@@ -650,6 +826,15 @@ def _plug(s: Session, etype: str, event: dict, text: str) -> dict:
         same = left == right
         result = {"left": left, "right": right, "values": values, "same": same}
         s.path.append("plugged")
+        if not s.revealed_step:  # the "prove it" test ran before they found the step: now go find it
+            s.stage = "locate"
+            msg = say(s, f"The student's answer, put back into the question, gives {left} on one side and {right} on "
+                         "the other: they are " + ("equal." if same else "NOT equal, so some step must be wrong.") +
+                         " Say this in one line, then ask them to tap the step where they think it broke.",
+                      f"Dekha? Left side = {left}, right side = {right}. " +
+                      ("Barabar hai." if same else "Barabar nahi hai, matlab kahin na kahin gadbad hai.") +
+                      " Ab batao, kaunse step par? Tap karo 🔍", {"left_value": left, "right_value": right})
+            return _reply(s, msg, _ui(s, "locate"), {"plug_result": result})
         s.stage = "fix"
         if w["source"] == "substitute_back":
             instr = ("The student substituted their answer back. Left side and right side are "
@@ -676,6 +861,39 @@ def _plug(s: Session, etype: str, event: dict, text: str) -> dict:
     msg = say(s, "Ask the student to use the number widget: type values and press Check.",
               "Upar numbers daal ke 'Check' dabao — dekhte hain kya hota hai!", student=text)
     return _reply(s, msg, _ui(s, "plug", widget=w))
+
+
+# ----------------------------------------------------------------- choice ---
+
+def _choice(s: Session, etype: str, event: dict, text: str) -> dict:
+    opts = s.choice or []
+    picked = next((o for o in opts if o["id"] == event.get("option")), None) if etype == "choose" else None
+    if picked is None and text:  # typed "a", "b", or the rule itself
+        t = re.sub(r"\s+", "", text.lower()).strip("().")
+        picked = next((o for o in opts if t == o["id"] or t == re.sub(r"\s+", "", o["text"].lower())), None)
+    if picked is not None:
+        if not text:  # a tap; typed picks are already in the transcript
+            s.transcript.append({"role": "student", "text": f"[picked: {picked['text']}]", "stage": s.stage})
+        true_rule = next(o["text"] for o in opts if o["correct"])
+        if picked["correct"]:
+            _bump(s, -0.5)
+            s.path.append("picked_true_rule")
+            s.stage = "fix"
+            msg = say(s, f"The student picked the TRUE rule ('{true_rule}'). Praise it in one line, point out that step "
+                         f"{s.fw + 1} used the other one, and ask them to rewrite step {s.fw + 1} using the true rule.",
+                      f"Bilkul! ✅ Sach yahi hai: {true_rule}. Tumhare step {s.fw + 1} ne doosra rule use kiya tha. "
+                      f"Ab isi rule se step {s.fw + 1} dobara likho.", {"true_rule": true_rule})
+            return _reply(s, msg, _ui(s, "fix", fix_step=s.fw, rule=true_rule))
+        _bump(s, 0.5)
+        s.path.append("picked_wrong_rule")
+        return _next_scaffold(s, partial=False, prefer="plug",
+                              lead=f"Yahi toh woh rule hai jo step {s.fw + 1} ne use kiya! Chalo dekhte hain yeh sach hai ya nahi. ",
+                              situation=f"The student picked the WRONG rule ('{picked['text']}'), which is exactly the "
+                                        "belief behind their mistake. Say so kindly, without saying 'wrong' twice.")
+    if etype == "idk":
+        _bump(s, 0.75)
+        return _next_scaffold(s, partial=False, student=text)
+    return _reply(s, "Neeche dono mein se ek par tap karo 🙂", _ui(s, "choice", options=_public_options(s)))
 
 
 # ------------------------------------------------------------------- twin ---
@@ -730,6 +948,28 @@ def _same_as_previous(s: Session, text: str) -> bool:
     return any(norm(text) == norm(p) for p in s.steps[: (s.fw or 0)]) or norm(text) == norm(s.question)
 
 
+def _repeats_mistake(s: Session, text: str) -> bool:
+    """Did the student write the broken line again (same text, or the same equation rearranged)?"""
+    if s.fw is None:
+        return False
+    norm = lambda x: re.sub(r"\s+", "", checker.normalise(x))  # noqa: E731
+    if norm(text) == norm(s.steps[s.fw]):
+        return True
+    try:
+        a, b = checker.parse_step(text), checker.parse_step(s.steps[s.fw])
+    except MathParseError:
+        return False
+    if len(a.relations) != len(b.relations):
+        return False
+    for ra, rb in zip(a.relations, b.relations):
+        if ra.lhs is None or rb.lhs is None:
+            return False
+        da, db = sp.expand(ra.lhs - ra.rhs), sp.expand(rb.lhs - rb.rhs)
+        if da == 0 or not (sp.expand(da - db) == 0 or sp.expand(da + db) == 0):
+            return False
+    return True
+
+
 def _fix(s: Session, etype: str, event: dict, text: str) -> dict:
     if etype in ("submit_fix", "submit_final") and text:
         s.attempts["fix"] += 1
@@ -737,6 +977,15 @@ def _fix(s: Session, etype: str, event: dict, text: str) -> dict:
         if res["status"] == "unparseable":
             return _reply(s, "Yeh samajh nahi aaya 🤔 Aise likho, jaise: x^2 + 6x + 9 = 49",
                           _ui(s, "fix", fix_step=s.fw))
+        if res["status"] not in ("ok", "unverifiable") and _repeats_mistake(s, text):
+            # Same wrong line again: the old rule is still in their head. More of the same hint won't help;
+            # show the two rules side by side (or test it, if that hasn't been tried).
+            _bump(s, 0.5)
+            s.path.append("repeated_mistake")
+            return _next_scaffold(s, partial=False, student=text, prefer="choice",
+                                  lead="Yeh toh wahi line hai jo pehle likhi thi 🙂 Matlab purana rule abhi bhi dimaag mein baitha hai. ",
+                                  situation="The student wrote the SAME wrong line again: the old rule is still in "
+                                            "their head. Say so kindly in one line, with no blame.")
         if res["status"] in ("ok", "unverifiable") and not _same_as_previous(s, text):
             _bump(s, -0.5)
             s.path.append("fixed_step")
@@ -840,6 +1089,8 @@ def _teach_back(s: Session, etype: str, event: dict, text: str) -> dict:
         j = judge(s, f"The tutor (playing a student) claimed: '{claim}'", s.m["teach_back_key"], text)
         if j.verdict == "correct":
             s.path.append("taught_back")
+            if HEDGE.search(text):
+                s.path.append("unsure_but_right")
             return _finish(s, text, mastered=True)
         if s.attempts["teach"] < 2:
             msg = say(s, "The student's correction is incomplete. Stay in role as a curious student and ask one "
@@ -858,7 +1109,8 @@ def _finish(s: Session, text: str, mastered: bool) -> dict:
     if mastered:
         template = f"Arre wah, tumne mujhe sikha diya! 🙏 Yaad rakhna: {s.m['rule'].rstrip('.')}."
         msg = say(s, "The student correctly taught you. Thank them as their 'student', then summarise the one rule "
-                     "to remember in a single line." + end, template, {"rule": s.m["rule"]}, student=text, reveal=True)
+                     "to remember in a single line." +
+                  (" They sounded unsure, so say clearly that they were right." if HEDGE.search(text or "") else "") + end, template, {"rule": s.m["rule"]}, student=text, reveal=True)
     else:
         template = f"Asli baat yeh hai: {s.m['teach_back_key']}. Yaad rakhna: {s.m['rule'].rstrip('.')}."
         msg = say(s, "Wrap up kindly: explain the correct idea behind the claim in one or two lines, and the rule "
@@ -881,8 +1133,24 @@ def summary(s: Session, mastered: bool) -> dict:
         "teach_back_mastered": mastered,
         "peak_confusion": round(s.peak_confusion, 2),
         "student_turns": sum(1 for t in s.transcript if t["role"] == "student"),
-        "profile": "quick" if s.peak_confusion < 1 and len(s.used) <= 1 else "needed support",
+        "profile": profile(s),
+        "believed": s.m.get("pattern") if "=" in (s.m.get("pattern") or "") and s.kind != "misread" else None,
+        "practice": practice(s),
     }
+
+
+def profile(s: Session) -> str:
+    return "quick" if s.peak_confusion < 1 and len(s.used) <= 1 else "needed support"
+
+
+def practice(s: Session) -> str | None:
+    """One thing to do tomorrow, for anyone who needed help: retrieval beats re-reading."""
+    if profile(s) == "quick":
+        return None
+    tw = s.m.get("twin")
+    if tw and "twin" not in s.used:
+        return tw["question"]
+    return f"Redo this question tomorrow on a blank page, without looking: {s.question}"
 
 
 def _done(s: Session, etype: str, event: dict, text: str) -> dict:

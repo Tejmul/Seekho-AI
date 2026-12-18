@@ -14,3 +14,5 @@ frontend/.next/
 frontend/out/
 .vercel
 .DS_Store
+# logs
+*.log
